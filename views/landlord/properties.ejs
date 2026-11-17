@@ -1,0 +1,21 @@
+<%# views/landlord/properties.ejs — my properties %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div><h1>My properties</h1><p class="muted"><%= properties.length %> propert<%= properties.length === 1 ? 'y' : 'ies' %></p></div>
+  <a class="btn btn-primary" href="/landlord/properties/new">+ New property</a>
+</div>
+<% if (!properties.length) { %>
+  <section class="card"><p class="empty">You have not added any properties yet. <a href="/landlord/properties/new">Add your first property</a>.</p></section>
+<% } else { %>
+  <div class="property-grid">
+    <% properties.forEach((p) => { %>
+      <a class="card property-card" href="/landlord/properties/<%= p.id %>">
+        <span class="badge badge-type"><%= cap(p.type) %></span>
+        <h3><%= p.name %></h3>
+        <p class="muted small"><%= p.address %>, <%= p.city %></p>
+        <p class="property-meta"><strong><%= p.unit_count %></strong> unit(s) &middot; <strong><%= p.occupied_count %></strong> occupied</p>
+      </a>
+    <% }) %>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

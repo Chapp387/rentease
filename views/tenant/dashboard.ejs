@@ -1,0 +1,56 @@
+<%# views/tenant/dashboard.ejs — tenant overview: current lease, balance, history %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div>
+    <h1>Hello, <%= currentUser.name %></h1>
+    <p class="muted">Your tenancy at a glance.</p>
+  </div>
+  <a class="btn btn-primary" href="/tenant/maintenance">Report a problem</a>
+</div>
+
+<div class="stats">
+  <a class="stat" href="/tenant/invoices">
+    <span class="stat-label">Balance owed</span>
+    <span class="stat-value <%= balance > 0 ? 'text-red' : 'text-green' %>"><%= money(balance) %></span>
+    <span class="stat-note"><%= overdueCount ? overdueCount + ' overdue invoice(s)' : 'No overdue invoices' %></span>
+  </a>
+  <div class="stat">
+    <span class="stat-label">Days remaining on lease</span>
+    <span class="stat-value"><%= lease ? Math.max(daysRemaining, 0) : '-' %></span>
+    <% if (lease) { %><span class="stat-note">Ends <%= date(lease.end_date) %></span><% } %>
+  </div>
+  <a class="stat" href="/tenant/maintenance"><span class="stat-label">Open maintenance requests</span><span class="stat-value text-amber"><%= openRequests %></span></a>
+</div>
+
+<% if (lease) { %>
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head"><h2>My current lease</h2><span class="badge badge-active">Active</span></div>
+      <dl class="details">
+        <dt>Property</dt><dd><%= lease.property_name %></dd>
+        <dt>Unit</dt><dd><%= lease.unit_number %></dd>
+        <dt>Address</dt><dd><%= lease.address %>, <%= lease.city %></dd>
+        <dt>Rent</dt><dd><%= money(lease.rent_amount) %> / <%= lease.rent_frequency === 'monthly' ? 'month' : 'year' %></dd>
+        <dt>Deposit</dt><dd><%= money(lease.deposit) %></dd>
+        <dt>Start date</dt><dd><%= date(lease.start_date) %></dd>
+        <dt>End date</dt><dd><%= date(lease.end_date) %></dd>
+      </dl>
+    </section>
+    <section class="card">
+      <h2>Landlord contact</h2>
+      <dl class="details">
+        <dt>Name</dt><dd><%= lease.landlord_name %></dd>
+        <dt>Email</dt><dd><a href="mailto:<%= lease.landlord_email %>"><%= lease.landlord_email %></a></dd>
+        <dt>Phone</dt><dd><%= lease.landlord_phone || '-' %></dd>
+      </dl>
+    </section>
+  </div>
+<% } else { %>
+  <section class="card"><p class="empty">You do not have an active lease at the moment.</p></section>
+<% } %>
+
+<section class="card">
+  <h2>Lease history</h2>
+  <%- include('../partials/lease-table', { leases, showLandlord: true, linkBase: null }) %>
+</section>
+<%- include('../partials/footer') %>

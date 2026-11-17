@@ -1,0 +1,63 @@
+<%# views/landlord/lease-form.ejs — create a lease on a vacant unit %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div>
+    <a class="back" href="/landlord/leases">&larr; Leases</a>
+    <h1>New lease</h1>
+    <p class="muted">The unit will be marked occupied and the first invoice is generated automatically.</p>
+  </div>
+</div>
+<section class="card form-card">
+  <%- include('../partials/errors') %>
+  <% if (!vacantUnits.length) { %>
+    <p class="empty">You have no vacant units. <a href="/landlord/properties">Add a unit</a> or end a lease first.</p>
+  <% } else { %>
+  <form method="post" action="/landlord/leases" class="form">
+    <label>Vacant unit
+      <select name="unit_id" required>
+        <option value="">-- choose a unit --</option>
+        <% vacantUnits.forEach((u) => { %>
+          <option value="<%= u.id %>" <%= String(values.unit_id) === String(u.id) ? 'selected' : '' %>>
+            <%= u.property_name %> - <%= u.unit_number %> (<%= money(u.rent_amount) %>)
+          </option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Tenant
+      <select name="tenant_id" required>
+        <option value="">-- choose a tenant --</option>
+        <% tenants.forEach((t) => { %>
+          <option value="<%= t.id %>" <%= String(values.tenant_id) === String(t.id) ? 'selected' : '' %>><%= t.name %> (<%= t.email %>)</option>
+        <% }) %>
+      </select>
+    </label>
+    <p class="muted small">Tenant not listed? <a href="/landlord/tenants/new">Create a tenant account</a>.</p>
+    <div class="form-row">
+      <label>Start date
+        <input type="date" name="start_date" value="<%= values.start_date || '' %>" required>
+      </label>
+      <label>End date
+        <input type="date" name="end_date" value="<%= values.end_date || '' %>" required>
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Rent amount (₦) &mdash; leave blank to use the unit's rent
+        <input type="number" name="rent_amount" value="<%= values.rent_amount %>" min="1" step="0.01">
+      </label>
+      <label>Rent frequency
+        <select name="rent_frequency">
+          <option value="yearly" <%= values.rent_frequency === 'yearly' ? 'selected' : '' %>>Yearly</option>
+          <option value="monthly" <%= values.rent_frequency === 'monthly' ? 'selected' : '' %>>Monthly</option>
+        </select>
+      </label>
+    </div>
+    <label>Caution deposit (₦)
+      <input type="number" name="deposit" value="<%= values.deposit %>" min="0" step="0.01">
+    </label>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Create lease</button>
+    </div>
+  </form>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

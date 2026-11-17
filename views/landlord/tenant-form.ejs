@@ -1,0 +1,32 @@
+<%# views/landlord/tenant-form.ejs — create a tenant account %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div>
+    <a class="back" href="/landlord/tenants">&larr; My tenants</a>
+    <h1>New tenant account</h1>
+    <p class="muted">Create a login for a tenant. Share the email and password with them so they can view invoices and request maintenance.</p>
+  </div>
+</div>
+<section class="card form-card">
+  <%- include('../partials/errors') %>
+  <form method="post" action="/landlord/tenants" class="form">
+    <label>Full name
+      <input type="text" name="name" value="<%= values.name || '' %>" required maxlength="100">
+    </label>
+    <div class="form-row">
+      <label>Email
+        <input type="email" name="email" value="<%= values.email || '' %>" required maxlength="120">
+      </label>
+      <label>Phone
+        <input type="tel" name="phone" value="<%= values.phone || '' %>" maxlength="20">
+      </label>
+    </div>
+    <label>Temporary password
+      <input type="password" name="password" required minlength="6" autocomplete="new-password">
+    </label>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Create tenant</button>
+    </div>
+  </form>
+</section>
+<%- include('../partials/footer') %>

@@ -1,0 +1,11 @@
+<%# views/landlord/invoices.ejs — my invoices with a status filter %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div><h1>Invoices</h1><p class="muted"><%= invoices.length %> invoice(s)</p></div>
+  <a class="btn btn-primary" href="/landlord/invoices/new">+ Generate invoice</a>
+</div>
+<%- include('../partials/filters', { url: '/landlord/invoices', options: ['unpaid', 'partial', 'paid', 'overdue'], current: status }) %>
+<section class="card">
+  <%- include('../partials/invoice-table', { invoices, base: '/landlord', showTenant: true }) %>
+</section>
+<%- include('../partials/footer') %>

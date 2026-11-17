@@ -1,0 +1,35 @@
+<%#
+  views/partials/invoice-table.ejs — table of invoices.
+  Expects: invoices, base ('/admin', '/landlord' or '/tenant'), showTenant (true/false)
+%>
+<% if (!invoices.length) { %>
+  <p class="empty">No invoices found.</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Invoice</th><th>Period</th>
+          <% if (showTenant) { %><th>Tenant</th><% } %>
+          <th>Property / unit</th><th>Due date</th>
+          <th class="num">Amount</th><th class="num">Paid</th><th class="num">Balance</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% invoices.forEach((i) => { %>
+          <tr>
+            <td><a href="<%= base %>/invoices/<%= i.id %>"><%= i.invoice_number %></a></td>
+            <td><%= i.period_label %></td>
+            <% if (showTenant) { %><td><%= i.tenant_name %></td><% } %>
+            <td><%= i.property_name %> &middot; <%= i.unit_number %></td>
+            <td><%= date(i.due_date) %></td>
+            <td class="num"><%= money(i.amount) %></td>
+            <td class="num"><%= money(i.paid) %></td>
+            <td class="num"><strong><%= money(i.balance) %></strong></td>
+            <td><span class="badge badge-<%= i.status %>"><%= cap(i.status) %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

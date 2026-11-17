@@ -1,0 +1,41 @@
+<%# views/landlord/unit-form.ejs — add or edit a unit %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div>
+    <a class="back" href="/landlord/properties/<%= property.id %>">&larr; <%= property.name %></a>
+    <h1><%= unit ? 'Edit unit ' + unit.unit_number : 'Add a unit' %></h1>
+  </div>
+</div>
+<section class="card form-card">
+  <%- include('../partials/errors') %>
+  <form method="post" action="<%= unit ? '/landlord/units/' + unit.id : '/landlord/properties/' + property.id + '/units' %>" class="form">
+    <label>Unit number / name
+      <input type="text" name="unit_number" value="<%= values.unit_number || '' %>" required maxlength="30" placeholder="e.g. A1 or Room 101">
+    </label>
+    <div class="form-row">
+      <label>Bedrooms
+        <input type="number" name="bedrooms" value="<%= values.bedrooms %>" min="0" step="1" required>
+      </label>
+      <label>Bathrooms
+        <input type="number" name="bathrooms" value="<%= values.bathrooms %>" min="0" step="1" required>
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Rent amount (₦)
+        <input type="number" name="rent_amount" value="<%= values.rent_amount || '' %>" min="1" step="0.01" required>
+      </label>
+      <label>Status
+        <select name="status">
+          <% ['vacant', 'occupied', 'maintenance'].forEach((s) => { %>
+            <option value="<%= s %>" <%= values.status === s ? 'selected' : '' %>><%= cap(s) %></option>
+          <% }) %>
+        </select>
+      </label>
+    </div>
+    <p class="muted small">"Occupied" is set automatically when you create a lease, and "vacant" when you end it.</p>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><%= unit ? 'Save changes' : 'Add unit' %></button>
+    </div>
+  </form>
+</section>
+<%- include('../partials/footer') %>

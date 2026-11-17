@@ -1,0 +1,10 @@
+<%# views/landlord/payments.ejs — all payments received %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div><h1>Payments</h1><p class="muted">Payments are recorded from an invoice page.</p></div>
+  <a class="btn" href="/landlord/invoices">Go to invoices</a>
+</div>
+<section class="card">
+  <%- include('../partials/payment-table', { payments, base: '/landlord', showTenant: true }) %>
+</section>
+<%- include('../partials/footer') %>

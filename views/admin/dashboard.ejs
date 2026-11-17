@@ -1,0 +1,43 @@
+<%# views/admin/dashboard.ejs — system-wide statistics %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div>
+    <h1>Admin dashboard</h1>
+    <p class="muted">Overview of the whole system.</p>
+  </div>
+  <a class="btn btn-primary" href="/admin/users/new">+ New user</a>
+</div>
+
+<h2 class="section-title">Users</h2>
+<div class="stats">
+  <a class="stat" href="/admin/users?role=admin"><span class="stat-label">Admins</span><span class="stat-value"><%= roles.admin %></span></a>
+  <a class="stat" href="/admin/users?role=landlord"><span class="stat-label">Landlords</span><span class="stat-value"><%= roles.landlord %></span></a>
+  <a class="stat" href="/admin/users?role=tenant"><span class="stat-label">Tenants</span><span class="stat-value"><%= roles.tenant %></span></a>
+</div>
+
+<h2 class="section-title">Properties &amp; occupancy</h2>
+<div class="stats">
+  <a class="stat" href="/admin/properties"><span class="stat-label">Properties</span><span class="stat-value"><%= properties %></span></a>
+  <div class="stat"><span class="stat-label">Units</span><span class="stat-value"><%= units %></span></div>
+  <div class="stat">
+    <span class="stat-label">Occupancy rate</span>
+    <span class="stat-value"><%= occupancyRate %>%</span>
+    <div class="bar"><div class="bar-fill" style="width: <%= occupancyRate %>%"></div></div>
+    <span class="stat-note"><%= occupied %> of <%= units %> units occupied</span>
+  </div>
+  <a class="stat" href="/admin/leases?status=active"><span class="stat-label">Active leases</span><span class="stat-value"><%= activeLeases %></span></a>
+</div>
+
+<h2 class="section-title">Finance &amp; maintenance</h2>
+<div class="stats">
+  <div class="stat"><span class="stat-label">Total invoiced</span><span class="stat-value"><%= money(totals.invoiced) %></span></div>
+  <div class="stat"><span class="stat-label">Total collected</span><span class="stat-value text-green"><%= money(totals.collected) %></span></div>
+  <a class="stat" href="/admin/invoices?status=overdue"><span class="stat-label">Outstanding arrears</span><span class="stat-value text-red"><%= money(totals.arrears) %></span><span class="stat-note"><%= totals.overdueCount %> overdue invoice(s)</span></a>
+  <a class="stat" href="/admin/maintenance"><span class="stat-label">Open maintenance</span><span class="stat-value text-amber"><%= openRequests %></span></a>
+</div>
+
+<section class="card">
+  <h2>Recent payments</h2>
+  <%- include('../partials/payment-table', { payments: recentPayments, base: '/admin', showTenant: true }) %>
+</section>
+<%- include('../partials/footer') %>

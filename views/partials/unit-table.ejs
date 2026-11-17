@@ -1,0 +1,49 @@
+<%#
+  views/partials/unit-table.ejs — units of a property.
+  Expects: units, editable (true on the landlord's property page: shows action buttons)
+%>
+<% if (!units.length) { %>
+  <p class="empty">No units yet.</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Unit</th><th>Bedrooms</th><th>Bathrooms</th><th class="num">Rent</th><th>Status</th><th>Current tenant</th><% if (editable) { %><th></th><% } %></tr>
+      </thead>
+      <tbody>
+        <% units.forEach((u) => { %>
+          <tr>
+            <td><strong><%= u.unit_number %></strong></td>
+            <td><%= u.bedrooms %></td>
+            <td><%= u.bathrooms %></td>
+            <td class="num"><%= money(u.rent_amount) %></td>
+            <td><span class="badge badge-<%= u.status %>"><%= cap(u.status) %></span></td>
+            <td><%= u.tenant_name || '-' %></td>
+            <% if (editable) { %>
+              <td class="actions">
+                <% if (u.status === 'vacant') { %>
+                  <a class="btn btn-small btn-primary" href="/landlord/leases/new?unit_id=<%= u.id %>">Lease</a>
+                  <form method="post" action="/landlord/units/<%= u.id %>/status" class="inline">
+                    <input type="hidden" name="status" value="maintenance">
+                    <button type="submit" class="btn btn-small">Set maintenance</button>
+                  </form>
+                <% } else if (u.status === 'maintenance') { %>
+                  <form method="post" action="/landlord/units/<%= u.id %>/status" class="inline">
+                    <input type="hidden" name="status" value="vacant">
+                    <button type="submit" class="btn btn-small">Set vacant</button>
+                  </form>
+                <% } %>
+                <a class="btn btn-small" href="/landlord/units/<%= u.id %>/edit">Edit</a>
+                <% if (u.status !== 'occupied') { %>
+                  <form method="post" action="/landlord/units/<%= u.id %>/delete" class="inline">
+                    <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                  </form>
+                <% } %>
+              </td>
+            <% } %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

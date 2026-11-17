@@ -1,0 +1,27 @@
+<%# views/landlord/property.ejs — one property with its units %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div>
+    <a class="back" href="/landlord/properties">&larr; My properties</a>
+    <h1><%= property.name %></h1>
+    <p class="muted"><%= property.address %>, <%= property.city %> &middot; <%= cap(property.type) %></p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="/landlord/properties/<%= property.id %>/edit">Edit property</a>
+    <form method="post" action="/landlord/properties/<%= property.id %>/delete" class="inline">
+      <button type="submit" class="btn btn-danger">Delete property</button>
+    </form>
+  </div>
+</div>
+<% if (property.description) { %>
+  <section class="card"><p><%= property.description %></p></section>
+<% } %>
+<section class="card">
+  <div class="card-head">
+    <h2>Units (<%= units.length %>)</h2>
+    <a class="btn btn-primary btn-small" href="/landlord/properties/<%= property.id %>/units/new">+ Add unit</a>
+  </div>
+  <%- include('../partials/unit-table', { units, editable: true }) %>
+  <p class="muted small">Units with an active lease cannot be deleted. Deleting the property is blocked while any unit has an active lease.</p>
+</section>
+<%- include('../partials/footer') %>

@@ -1,0 +1,39 @@
+<%# views/auth/login.ejs — login form + demo credentials for testing %>
+<%- include('../partials/header') %>
+<div class="auth-wrap">
+  <section class="card auth-card">
+    <div class="brand brand-dark auth-brand"><span class="brand-mark">R</span> RentEase</div>
+    <h1>Log in</h1>
+    <p class="muted">Property Rental Management System</p>
+
+    <%- include('../partials/errors') %>
+
+    <form method="post" action="/login" class="form">
+      <label>Email
+        <input type="email" name="email" value="<%= values.email || '' %>" required autofocus autocomplete="username">
+      </label>
+      <label>Password
+        <input type="password" name="password" required autocomplete="current-password">
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    </form>
+    <p class="auth-switch">No account yet? <a href="/register">Create one</a></p>
+  </section>
+
+  <section class="card demo-card">
+    <h2>Demo accounts</h2>
+    <p class="muted">Use any of these to test the system.</p>
+    <table class="demo-table">
+      <thead><tr><th>Role</th><th>Email</th><th>Password</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-role-admin">Admin</span></td><td>admin@rentease.test</td><td>admin123</td></tr>
+        <tr><td><span class="badge badge-role-landlord">Landlord</span></td><td>landlord@rentease.test</td><td>landlord123</td></tr>
+        <tr><td><span class="badge badge-role-landlord">Landlord</span></td><td>grace@rentease.test</td><td>landlord123</td></tr>
+        <tr><td><span class="badge badge-role-tenant">Tenant</span></td><td>tenant@rentease.test</td><td>tenant123</td></tr>
+        <tr><td><span class="badge badge-role-tenant">Tenant</span></td><td>amina@rentease.test</td><td>tenant123</td></tr>
+        <tr><td><span class="badge badge-role-tenant">Tenant</span></td><td>chidi@rentease.test</td><td>tenant123</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+<%- include('../partials/footer') %>

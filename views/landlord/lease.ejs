@@ -1,0 +1,44 @@
+<%# views/landlord/lease.ejs — lease details, its invoices and the "End lease" button %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div>
+    <a class="back" href="/landlord/leases">&larr; Leases</a>
+    <h1>Lease: <%= lease.tenant_name %></h1>
+    <p class="muted"><%= lease.property_name %> &middot; <%= lease.unit_number %></p>
+  </div>
+  <div class="head-actions">
+    <span class="badge badge-lg badge-<%= lease.status %>"><%= cap(lease.status) %></span>
+    <% if (lease.status === 'active') { %>
+      <a class="btn btn-primary" href="/landlord/invoices/new?lease_id=<%= lease.id %>">Generate invoice</a>
+      <form method="post" action="/landlord/leases/<%= lease.id %>/end" class="inline">
+        <button type="submit" class="btn btn-danger">End lease</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+<div class="grid-2">
+  <section class="card">
+    <h2>Lease terms</h2>
+    <dl class="details">
+      <dt>Start date</dt><dd><%= date(lease.start_date) %></dd>
+      <dt>End date</dt><dd><%= date(lease.end_date) %></dd>
+      <dt>Rent</dt><dd><%= money(lease.rent_amount) %> / <%= lease.rent_frequency === 'monthly' ? 'month' : 'year' %></dd>
+      <dt>Deposit</dt><dd><%= money(lease.deposit) %></dd>
+      <dt>Created</dt><dd><%= date(lease.created_at) %></dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Tenant</h2>
+    <dl class="details">
+      <dt>Name</dt><dd><%= lease.tenant_name %></dd>
+      <dt>Email</dt><dd><%= lease.tenant_email %></dd>
+      <dt>Phone</dt><dd><%= lease.tenant_phone || '-' %></dd>
+      <dt>Address</dt><dd><%= lease.address %>, <%= lease.city %></dd>
+    </dl>
+  </section>
+</div>
+<section class="card">
+  <h2>Invoices for this lease</h2>
+  <%- include('../partials/invoice-table', { invoices, base: '/landlord', showTenant: false }) %>
+</section>
+<%- include('../partials/footer') %>

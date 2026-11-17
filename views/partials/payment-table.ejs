@@ -1,0 +1,33 @@
+<%#
+  views/partials/payment-table.ejs — table of payments with receipt links.
+  Expects: payments, base, showTenant (true/false)
+%>
+<% if (!payments.length) { %>
+  <p class="empty">No payments recorded yet.</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Receipt</th><th>Date</th><th>Invoice</th>
+          <% if (showTenant) { %><th>Tenant</th><% } %>
+          <th>Method</th><th>Reference</th><th class="num">Amount</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% payments.forEach((p) => { %>
+          <tr>
+            <td><%= p.receipt_number %></td>
+            <td><%= date(p.paid_on) %></td>
+            <td><a href="<%= base %>/invoices/<%= p.invoice_id %>"><%= p.invoice_number %></a></td>
+            <% if (showTenant) { %><td><%= p.tenant_name %></td><% } %>
+            <td><%= p.method === 'pos' ? 'POS' : cap(p.method) %></td>
+            <td><%= p.reference || '-' %></td>
+            <td class="num"><%= money(p.amount) %></td>
+            <td><a class="btn btn-small" href="<%= base %>/payments/<%= p.id %>/receipt">Receipt</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

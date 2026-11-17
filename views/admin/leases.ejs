@@ -1,0 +1,8 @@
+<%# views/admin/leases.ejs — all leases (read-only) %>
+<%- include('../partials/header') %>
+<div class="page-head"><div><h1>All leases</h1><p class="muted">Read-only view of every lease in the system.</p></div></div>
+<%- include('../partials/filters', { url: '/admin/leases', options: ['active', 'ended'], current: status }) %>
+<section class="card">
+  <%- include('../partials/lease-table', { leases, showLandlord: true, linkBase: null }) %>
+</section>
+<%- include('../partials/footer') %>

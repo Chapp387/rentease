@@ -1,0 +1,25 @@
+<%# views/admin/property.ejs — one property and its units (read-only) %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div>
+    <a class="back" href="/admin/properties">&larr; All properties</a>
+    <h1><%= property.name %></h1>
+    <p class="muted"><%= property.address %>, <%= property.city %> &middot; <%= cap(property.type) %></p>
+  </div>
+</div>
+<div class="grid-2">
+  <section class="card">
+    <h2>Details</h2>
+    <dl class="details">
+      <dt>Landlord</dt><dd><%= landlord.name %></dd>
+      <dt>Contact</dt><dd><%= landlord.email %><% if (landlord.phone) { %> &middot; <%= landlord.phone %><% } %></dd>
+      <dt>Description</dt><dd><%= property.description || '-' %></dd>
+      <dt>Added</dt><dd><%= date(property.created_at) %></dd>
+    </dl>
+  </section>
+</div>
+<section class="card">
+  <h2>Units</h2>
+  <%- include('../partials/unit-table', { units, editable: false }) %>
+</section>
+<%- include('../partials/footer') %>

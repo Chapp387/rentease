@@ -1,0 +1,6 @@
+<%# views/landlord/maintenance.ejs — maintenance requests for my units %>
+<%- include('../partials/header') %>
+<div class="page-head"><div><h1>Maintenance requests</h1><p class="muted">Update the status and leave a note for the tenant.</p></div></div>
+<%- include('../partials/filters', { url: '/landlord/maintenance', options: ['open', 'in_progress', 'resolved', 'closed'], current: status }) %>
+<%- include('../partials/maintenance-list', { requests, canUpdate: true, showTenant: true }) %>
+<%- include('../partials/footer') %>

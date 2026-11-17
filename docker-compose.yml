@@ -1,0 +1,18 @@
+# RentEase - run locally with Docker:
+#   docker compose up --build      (start; press Ctrl+C to stop)
+#   docker compose down            (remove the container; data stays in the volume)
+services:
+  rentease:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      # Change this to a long random string (e.g. output of: openssl rand -hex 32)
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-to-a-long-random-string}
+    volumes:
+      - rentease-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  rentease-data:

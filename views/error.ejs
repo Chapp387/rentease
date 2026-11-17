@@ -1,0 +1,9 @@
+<%# views/error.ejs — 403 / 404 / 500 error page %>
+<%- include('partials/header') %>
+<div class="error-page">
+  <div class="error-code"><%= status %></div>
+  <h1><%= title %></h1>
+  <p class="muted"><%= message %></p>
+  <a class="btn btn-primary" href="/">Go to my dashboard</a>
+</div>
+<%- include('partials/footer') %>

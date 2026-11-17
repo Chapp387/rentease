@@ -1,0 +1,33 @@
+<%#
+  views/partials/lease-table.ejs — table of leases.
+  Expects: leases, showLandlord (true/false), linkBase (e.g. '/landlord/leases' or null for no link)
+%>
+<% if (!leases.length) { %>
+  <p class="empty">No leases found.</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tenant</th><th>Property / unit</th>
+          <% if (showLandlord) { %><th>Landlord</th><% } %>
+          <th>Start</th><th>End</th><th class="num">Rent</th><th>Status</th><% if (linkBase) { %><th></th><% } %>
+        </tr>
+      </thead>
+      <tbody>
+        <% leases.forEach((l) => { %>
+          <tr>
+            <td><%= l.tenant_name %></td>
+            <td><%= l.property_name %> &middot; <%= l.unit_number %></td>
+            <% if (showLandlord) { %><td><%= l.landlord_name %></td><% } %>
+            <td><%= date(l.start_date) %></td>
+            <td><%= date(l.end_date) %></td>
+            <td class="num"><%= money(l.rent_amount) %> <span class="muted">/ <%= l.rent_frequency === 'monthly' ? 'month' : 'year' %></span></td>
+            <td><span class="badge badge-<%= l.status %>"><%= cap(l.status) %></span></td>
+            <% if (linkBase) { %><td><a class="btn btn-small" href="<%= linkBase %>/<%= l.id %>">View</a></td><% } %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

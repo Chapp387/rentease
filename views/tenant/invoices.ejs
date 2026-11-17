@@ -1,0 +1,14 @@
+<%# views/tenant/invoices.ejs — my invoices and payment history %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div><h1>My invoices &amp; payments</h1><p class="muted">Total balance owed: <strong class="<%= balance > 0 ? 'text-red' : 'text-green' %>"><%= money(balance) %></strong></p></div>
+</div>
+<section class="card">
+  <h2>Invoices</h2>
+  <%- include('../partials/invoice-table', { invoices, base: '/tenant', showTenant: false }) %>
+</section>
+<section class="card">
+  <h2>Payment history</h2>
+  <%- include('../partials/payment-table', { payments, base: '/tenant', showTenant: false }) %>
+</section>
+<%- include('../partials/footer') %>

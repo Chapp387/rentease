@@ -1,0 +1,37 @@
+<%# views/tenant/maintenance.ejs — submit and track maintenance requests %>
+<%- include('../partials/header') %>
+<div class="page-head"><div><h1>Maintenance requests</h1><p class="muted">Report problems in your unit and follow their progress.</p></div></div>
+
+<section class="card form-card">
+  <h2>New request</h2>
+  <%- include('../partials/errors') %>
+  <% if (!lease) { %>
+    <p class="empty">You need an active lease to submit a maintenance request.</p>
+  <% } else { %>
+    <p class="muted small">For: <strong><%= lease.property_name %> &middot; <%= lease.unit_number %></strong></p>
+    <form method="post" action="/tenant/maintenance" class="form">
+      <div class="form-row">
+        <label class="grow">Title
+          <input type="text" name="title" value="<%= values.title || '' %>" required minlength="3" maxlength="120" placeholder="e.g. Leaking kitchen sink">
+        </label>
+        <label>Priority
+          <select name="priority">
+            <% ['low', 'medium', 'high', 'urgent'].forEach((p) => { %>
+              <option value="<%= p %>" <%= values.priority === p ? 'selected' : '' %>><%= cap(p) %></option>
+            <% }) %>
+          </select>
+        </label>
+      </div>
+      <label>Description
+        <textarea name="description" rows="4" required minlength="10" maxlength="2000" placeholder="Describe the problem"><%= values.description || '' %></textarea>
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Submit request</button>
+      </div>
+    </form>
+  <% } %>
+</section>
+
+<h2 class="section-title">My requests</h2>
+<%- include('../partials/maintenance-list', { requests, canUpdate: false, showTenant: false }) %>
+<%- include('../partials/footer') %>

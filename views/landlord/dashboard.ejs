@@ -1,0 +1,69 @@
+<%# views/landlord/dashboard.ejs — landlord overview %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div>
+    <h1>Welcome, <%= currentUser.name %></h1>
+    <p class="muted">Here is how your properties are doing today.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="/landlord/properties/new">+ Property</a>
+    <a class="btn btn-primary" href="/landlord/leases/new">+ New lease</a>
+  </div>
+</div>
+
+<div class="stats">
+  <a class="stat" href="/landlord/properties"><span class="stat-label">Properties</span><span class="stat-value"><%= propertyCount %></span></a>
+  <div class="stat"><span class="stat-label">Units</span><span class="stat-value"><%= unitCount %></span>
+    <span class="stat-note"><span class="text-blue"><%= occupied %> occupied</span> &middot; <span class="text-green"><%= vacant %> vacant</span></span></div>
+  <a class="stat" href="/landlord/leases?status=active"><span class="stat-label">Active leases</span><span class="stat-value"><%= activeLeaseCount %></span></a>
+  <a class="stat" href="/landlord/maintenance"><span class="stat-label">Open maintenance</span><span class="stat-value text-amber"><%= openRequests.length %></span></a>
+</div>
+<div class="stats">
+  <div class="stat"><span class="stat-label">Expected rent (per year)</span><span class="stat-value"><%= money(expectedRent) %></span></div>
+  <a class="stat" href="/landlord/payments"><span class="stat-label">Collected in <%= new Date().getFullYear() %></span><span class="stat-value text-green"><%= money(collectedThisYear) %></span></a>
+  <a class="stat" href="/landlord/invoices"><span class="stat-label">Arrears (unpaid balances)</span><span class="stat-value text-red"><%= money(totals.arrears) %></span></a>
+  <a class="stat" href="/landlord/invoices?status=overdue"><span class="stat-label">Overdue invoices</span><span class="stat-value text-red"><%= overdueInvoices.length %></span></a>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Leases expiring in 30 days</h2>
+    <% if (!expiring.length) { %>
+      <p class="empty">No leases are expiring soon.</p>
+    <% } else { %>
+      <ul class="list">
+        <% expiring.forEach((l) => { %>
+          <li>
+            <a href="/landlord/leases/<%= l.id %>"><strong><%= l.tenant_name %></strong></a>
+            <span class="muted"><%= l.property_name %> &middot; <%= l.unit_number %></span>
+            <span class="badge badge-partial">Ends <%= date(l.end_date) %></span>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <h2>Open maintenance requests</h2>
+    <% if (!openRequests.length) { %>
+      <p class="empty">No open requests.</p>
+    <% } else { %>
+      <ul class="list">
+        <% openRequests.forEach((m) => { %>
+          <li>
+            <a href="/landlord/maintenance"><strong><%= m.title %></strong></a>
+            <span class="muted"><%= m.property_name %> &middot; <%= m.unit_number %></span>
+            <span><span class="badge badge-<%= m.priority %>"><%= cap(m.priority) %></span>
+            <span class="badge badge-<%= m.status %>"><%= cap(m.status) %></span></span>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Overdue invoices</h2>
+  <%- include('../partials/invoice-table', { invoices: overdueInvoices, base: '/landlord', showTenant: true }) %>
+</section>
+<%- include('../partials/footer') %>

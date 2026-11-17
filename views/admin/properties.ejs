@@ -1,0 +1,28 @@
+<%# views/admin/properties.ejs — all properties (read-only) %>
+<%- include('../partials/header') %>
+<div class="page-head"><div><h1>All properties</h1><p class="muted">Read-only view of every landlord's properties.</p></div></div>
+<section class="card">
+  <% if (!properties.length) { %>
+    <p class="empty">No properties yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Property</th><th>Type</th><th>City</th><th>Landlord</th><th class="num">Units</th><th class="num">Occupied</th><th></th></tr></thead>
+        <tbody>
+          <% properties.forEach((p) => { %>
+            <tr>
+              <td><strong><%= p.name %></strong><br><span class="muted small"><%= p.address %></span></td>
+              <td><%= cap(p.type) %></td>
+              <td><%= p.city %></td>
+              <td><%= p.landlord_name %></td>
+              <td class="num"><%= p.unit_count %></td>
+              <td class="num"><%= p.occupied_count %></td>
+              <td><a class="btn btn-small" href="/admin/properties/<%= p.id %>">View units</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

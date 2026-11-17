@@ -1,0 +1,30 @@
+<%# views/landlord/tenants.ejs — tenants on my leases %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div><h1>My tenants</h1><p class="muted">Tenants who have (or had) a lease in your properties.</p></div>
+  <a class="btn btn-primary" href="/landlord/tenants/new">+ New tenant account</a>
+</div>
+<section class="card">
+  <% if (!tenants.length) { %>
+    <p class="empty">No tenants yet. Create a tenant account, then create a lease.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Current unit</th><th class="num">Leases</th><th>Status</th></tr></thead>
+        <tbody>
+          <% tenants.forEach((t) => { %>
+            <tr>
+              <td><%= t.name %></td>
+              <td><%= t.email %></td>
+              <td><%= t.phone || '-' %></td>
+              <td><%= t.current_unit || '-' %></td>
+              <td class="num"><%= t.lease_count %></td>
+              <td><span class="badge badge-<%= t.active_count ? 'active' : 'ended' %>"><%= t.active_count ? 'Active' : 'Past tenant' %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

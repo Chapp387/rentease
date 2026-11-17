@@ -1,0 +1,42 @@
+<%# views/admin/users.ejs — list of users with a role filter %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div><h1>Users</h1><p class="muted"><%= users.length %> user(s)</p></div>
+  <a class="btn btn-primary" href="/admin/users/new">+ New user</a>
+</div>
+
+<div class="filters">
+  <a href="/admin/users" class="<%= !role ? 'active' : '' %>">All</a>
+  <% ['admin', 'landlord', 'tenant'].forEach((r) => { %>
+    <a href="/admin/users?role=<%= r %>" class="<%= role === r ? 'active' : '' %>"><%= cap(r) %>s</a>
+  <% }) %>
+</div>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th></th></tr></thead>
+      <tbody>
+        <% users.forEach((u) => { %>
+          <tr>
+            <td><%= u.name %><% if (u.id === currentUser.id) { %> <span class="muted">(you)</span><% } %></td>
+            <td><%= u.email %></td>
+            <td><%= u.phone || '-' %></td>
+            <td><span class="badge badge-role-<%= u.role %>"><%= cap(u.role) %></span></td>
+            <td><%= date(u.created_at) %></td>
+            <td class="actions">
+              <a class="btn btn-small" href="/admin/users/<%= u.id %>/edit">Edit</a>
+              <% if (u.id !== currentUser.id) { %>
+                <form method="post" action="/admin/users/<%= u.id %>/delete" class="inline">
+                  <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">Deleting a user also deletes their related records (properties, leases, invoices). A deleted tenant's unit becomes vacant.</p>
+</section>
+<%- include('../partials/footer') %>

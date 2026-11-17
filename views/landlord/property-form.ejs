@@ -1,0 +1,38 @@
+<%# views/landlord/property-form.ejs — add or edit a property %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div>
+    <a class="back" href="<%= property ? '/landlord/properties/' + property.id : '/landlord/properties' %>">&larr; Back</a>
+    <h1><%= property ? 'Edit property' : 'New property' %></h1>
+  </div>
+</div>
+<section class="card form-card">
+  <%- include('../partials/errors') %>
+  <form method="post" action="<%= property ? '/landlord/properties/' + property.id : '/landlord/properties' %>" class="form">
+    <label>Property name
+      <input type="text" name="name" value="<%= values.name || '' %>" required maxlength="100" placeholder="e.g. Palm Grove Apartments">
+    </label>
+    <label>Address
+      <input type="text" name="address" value="<%= values.address || '' %>" required maxlength="200">
+    </label>
+    <div class="form-row">
+      <label>City
+        <input type="text" name="city" value="<%= values.city || '' %>" required maxlength="60">
+      </label>
+      <label>Type
+        <select name="type" required>
+          <% ['apartment', 'house', 'duplex', 'hostel', 'commercial'].forEach((t) => { %>
+            <option value="<%= t %>" <%= values.type === t ? 'selected' : '' %>><%= cap(t) %></option>
+          <% }) %>
+        </select>
+      </label>
+    </div>
+    <label>Description (optional)
+      <textarea name="description" rows="3" maxlength="1000"><%= values.description || '' %></textarea>
+    </label>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><%= property ? 'Save changes' : 'Create property' %></button>
+    </div>
+  </form>
+</section>
+<%- include('../partials/footer') %>

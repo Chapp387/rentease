@@ -1,0 +1,11 @@
+<%# views/landlord/leases.ejs — my leases with active/ended filter %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div><h1>Leases</h1><p class="muted"><%= leases.length %> lease(s)</p></div>
+  <a class="btn btn-primary" href="/landlord/leases/new">+ New lease</a>
+</div>
+<%- include('../partials/filters', { url: '/landlord/leases', options: ['active', 'ended'], current: status }) %>
+<section class="card">
+  <%- include('../partials/lease-table', { leases, showLandlord: false, linkBase: '/landlord/leases' }) %>
+</section>
+<%- include('../partials/footer') %>

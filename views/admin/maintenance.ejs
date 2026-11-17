@@ -1,0 +1,6 @@
+<%# views/admin/maintenance.ejs — all maintenance requests (read-only) %>
+<%- include('../partials/header') %>
+<div class="page-head"><div><h1>Maintenance requests</h1><p class="muted">Read-only view of all requests.</p></div></div>
+<%- include('../partials/filters', { url: '/admin/maintenance', options: ['open', 'in_progress', 'resolved', 'closed'], current: status }) %>
+<%- include('../partials/maintenance-list', { requests, canUpdate: false, showTenant: true }) %>
+<%- include('../partials/footer') %>

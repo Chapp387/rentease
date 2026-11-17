@@ -1,0 +1,43 @@
+<%# views/landlord/invoice-form.ejs — generate an invoice for an active lease %>
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div>
+    <a class="back" href="/landlord/invoices">&larr; Invoices</a>
+    <h1>Generate invoice</h1>
+    <p class="muted">Tip: open a lease and click "Generate invoice" to pre-fill the next period.</p>
+  </div>
+</div>
+<section class="card form-card">
+  <%- include('../partials/errors') %>
+  <% if (!leases.length) { %>
+    <p class="empty">You have no active leases. <a href="/landlord/leases/new">Create a lease</a> first.</p>
+  <% } else { %>
+  <form method="post" action="/landlord/invoices" class="form">
+    <label>Active lease
+      <select name="lease_id" required>
+        <option value="">-- choose a lease --</option>
+        <% leases.forEach((l) => { %>
+          <option value="<%= l.id %>" <%= String(values.lease_id) === String(l.id) ? 'selected' : '' %>>
+            <%= l.tenant_name %> - <%= l.property_name %> <%= l.unit_number %> (<%= money(l.rent_amount) %>/<%= l.rent_frequency === 'monthly' ? 'month' : 'year' %>)
+          </option>
+        <% }) %>
+      </select>
+    </label>
+    <div class="form-row">
+      <label>Amount (₦)
+        <input type="number" name="amount" value="<%= values.amount || '' %>" min="1" step="0.01" required>
+      </label>
+      <label>Due date
+        <input type="date" name="due_date" value="<%= values.due_date || '' %>" required>
+      </label>
+    </div>
+    <label>Period label
+      <input type="text" name="period_label" value="<%= values.period_label || '' %>" required maxlength="60" placeholder="e.g. 2027 Annual Rent">
+    </label>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Generate invoice</button>
+    </div>
+  </form>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

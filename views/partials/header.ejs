@@ -1,0 +1,63 @@
+<%#
+  views/partials/header.ejs
+  Opening HTML, the sidebar navigation (different links per role)
+  and flash messages. Every page includes this at the top and
+  partials/footer at the bottom.
+%>
+<%
+  // Navigation links for each role: [label, url]
+  const navLinks = {
+    admin: [
+      ['Dashboard', '/admin'], ['Users', '/admin/users'], ['Properties', '/admin/properties'],
+      ['Leases', '/admin/leases'], ['Invoices & payments', '/admin/invoices'], ['Maintenance', '/admin/maintenance'],
+    ],
+    landlord: [
+      ['Dashboard', '/landlord'], ['Properties', '/landlord/properties'], ['Tenants', '/landlord/tenants'],
+      ['Leases', '/landlord/leases'], ['Invoices', '/landlord/invoices'], ['Payments', '/landlord/payments'],
+      ['Maintenance', '/landlord/maintenance'],
+    ],
+    tenant: [
+      ['Dashboard', '/tenant'], ['Invoices & payments', '/tenant/invoices'], ['Maintenance', '/tenant/maintenance'],
+    ],
+  };
+  // Use "locals" so error pages still render if the user was never loaded.
+  const user = locals.currentUser || null;
+  const messages = locals.flash || [];
+  const path = locals.currentPath || '';
+  // A link is "active" when the current URL is that page or a page under it
+  // (the dashboard link is only active on the dashboard itself).
+  const isActive = (url) => path === url || (url.split('/').length > 2 && path.startsWith(url + '/'));
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | RentEase</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="<%= user ? 'app' : 'guest' %>">
+<% if (user) { %>
+  <aside class="sidebar">
+    <a href="/" class="brand"><span class="brand-mark">R</span> RentEase</a>
+    <nav class="nav">
+      <% navLinks[user.role].forEach(([label, url]) => { %>
+        <a href="<%= url %>" class="<%= isActive(url) ? 'active' : '' %>"><%= label %></a>
+      <% }) %>
+      <a href="/profile" class="<%= isActive('/profile') ? 'active' : '' %>">My profile</a>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-name"><%= user.name %></div>
+      <span class="badge badge-role-<%= user.role %>"><%= cap(user.role) %></span>
+      <form method="post" action="/logout">
+        <button type="submit" class="btn btn-small btn-ghost-light">Log out</button>
+      </form>
+    </div>
+  </aside>
+  <main class="content">
+<% } else { %>
+  <main class="guest-content">
+<% } %>
+    <% messages.forEach((f) => { %>
+      <div class="alert alert-<%= f.type %>"><%= f.message %></div>
+    <% }) %>

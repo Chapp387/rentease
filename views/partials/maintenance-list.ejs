@@ -1,0 +1,49 @@
+<%#
+  views/partials/maintenance-list.ejs — maintenance requests shown as cards.
+  Expects: requests, canUpdate (true for landlords: shows the status/note form),
+           showTenant (true/false)
+%>
+<% if (!requests.length) { %>
+  <p class="empty">No maintenance requests found.</p>
+<% } else { %>
+  <div class="request-list">
+    <% requests.forEach((m) => { %>
+      <article class="card request">
+        <div class="request-head">
+          <div>
+            <h3><%= m.title %></h3>
+            <p class="muted small">
+              <%= m.property_name %> &middot; <%= m.unit_number %>
+              <% if (showTenant) { %> &middot; <%= m.tenant_name %><% if (m.tenant_phone) { %> (<%= m.tenant_phone %>)<% } %><% } %>
+              &middot; submitted <%= date(m.created_at) %>
+            </p>
+          </div>
+          <div class="request-badges">
+            <span class="badge badge-<%= m.priority %>"><%= cap(m.priority) %></span>
+            <span class="badge badge-<%= m.status %>"><%= cap(m.status) %></span>
+          </div>
+        </div>
+        <p class="request-body"><%= m.description %></p>
+        <% if (m.landlord_note && !canUpdate) { %>
+          <div class="note"><strong>Landlord note:</strong> <%= m.landlord_note %></div>
+        <% } %>
+        <% if (canUpdate) { %>
+          <form method="post" action="/landlord/maintenance/<%= m.id %>" class="form request-form">
+            <label>Status
+              <select name="status">
+                <% ['open', 'in_progress', 'resolved', 'closed'].forEach((s) => { %>
+                  <option value="<%= s %>" <%= m.status === s ? 'selected' : '' %>><%= cap(s) %></option>
+                <% }) %>
+              </select>
+            </label>
+            <label class="grow">Note to tenant
+              <input type="text" name="landlord_note" value="<%= m.landlord_note || '' %>" maxlength="1000" placeholder="e.g. Plumber will visit on Monday">
+            </label>
+            <button type="submit" class="btn btn-primary">Update</button>
+          </form>
+        <% } %>
+        <p class="muted small">Last updated <%= date(m.updated_at) %></p>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
