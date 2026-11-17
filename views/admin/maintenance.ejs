@@ -1,6 +1,8 @@
-<%# views/admin/maintenance.ejs — all maintenance requests (read-only) %>
-<%- include('../partials/header') %>
-<div class="page-head"><div><h1>Maintenance requests</h1><p class="muted">Read-only view of all requests.</p></div></div>
-<%- include('../partials/filters', { url: '/admin/maintenance', options: ['open', 'in_progress', 'resolved', 'closed'], current: status }) %>
-<%- include('../partials/maintenance-list', { requests, canUpdate: false, showTenant: true }) %>
+<%# views/admin/maintenance.ejs — every maintenance request (read-only) %>
+<%- include('../partials/header', { crumbs: [['Maintenance']] }) %>
+<%- include('../partials/page-header', { heading: 'Maintenance', description: 'Repairs reported by tenants, across all properties. Landlords update them; this view is read-only.' }) %>
+<section class="panel">
+  <%- include('../partials/toolbar', { t: { url: '/admin/maintenance', options: ['open', 'in_progress', 'resolved', 'closed'], current: status, count: requests.length, noun: ['request', 'requests'] } }) %>
+  <%- include('../partials/maintenance-list', { requests, canUpdate: false, showTenant: true, empty: { icon: 'wrench', text: status ? `No ${cap(status).toLowerCase()} maintenance requests.` : 'No maintenance requests yet. Tenants\' requests will appear here.' } }) %>
+</section>
 <%- include('../partials/footer') %>

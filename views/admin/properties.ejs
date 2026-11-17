@@ -1,23 +1,24 @@
-<%# views/admin/properties.ejs — all properties (read-only) %>
-<%- include('../partials/header') %>
-<div class="page-head"><div><h1>All properties</h1><p class="muted">Read-only view of every landlord's properties.</p></div></div>
-<section class="card">
+<%# views/admin/properties.ejs — every property in the system (read-only) %>
+<%- include('../partials/header', { crumbs: [['Properties']] }) %>
+<%- include('../partials/page-header', { heading: 'Properties', description: 'Every property on RentEase, with its landlord and occupancy. Read-only.' }) %>
+
+<section class="panel">
   <% if (!properties.length) { %>
-    <p class="empty">No properties yet.</p>
+    <%- include('../partials/empty', { e: { icon: 'building-2', text: 'No properties yet. They appear here once a landlord adds one.' } }) %>
   <% } else { %>
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>Property</th><th>Type</th><th>City</th><th>Landlord</th><th class="num">Units</th><th class="num">Occupied</th><th></th></tr></thead>
+      <table class="table table--stack">
+        <thead>
+          <tr><th scope="col">Property</th><th scope="col">Type</th><th scope="col">Landlord</th><th scope="col">Occupancy</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+        </thead>
         <tbody>
           <% properties.forEach((p) => { %>
             <tr>
-              <td><strong><%= p.name %></strong><br><span class="muted small"><%= p.address %></span></td>
-              <td><%= cap(p.type) %></td>
-              <td><%= p.city %></td>
-              <td><%= p.landlord_name %></td>
-              <td class="num"><%= p.unit_count %></td>
-              <td class="num"><%= p.occupied_count %></td>
-              <td><a class="btn btn-small" href="/admin/properties/<%= p.id %>">View units</a></td>
+              <td><a href="/admin/properties/<%= p.id %>"><%= p.name %></a><span class="cell-sub"><%= p.address %>, <%= p.city %></span></td>
+              <td data-label="Type"><%= cap(p.type) %></td>
+              <td data-label="Landlord"><%= p.landlord_name %></td>
+              <td data-label="Occupancy" class="num"><%= p.occupied_count %> of <%= plural(p.unit_count, 'unit') %></td>
+              <td class="end"><div class="row-actions"><a class="btn btn-ghost btn-sm" href="/admin/properties/<%= p.id %>">Units<%- include('../partials/icon', { name: 'chevron-right', size: 16 }) %></a></div></td>
             </tr>
           <% }) %>
         </tbody>

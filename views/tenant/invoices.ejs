@@ -1,14 +1,15 @@
 <%# views/tenant/invoices.ejs — my invoices and payment history %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div><h1>My invoices &amp; payments</h1><p class="muted">Total balance owed: <strong class="<%= balance > 0 ? 'text-red' : 'text-green' %>"><%= money(balance) %></strong></p></div>
-</div>
-<section class="card">
-  <h2>Invoices</h2>
-  <%- include('../partials/invoice-table', { invoices, base: '/tenant', showTenant: false }) %>
+<%- include('../partials/header', { crumbs: [['Invoices & payments']] }) %>
+<%- include('../partials/page-header', {
+  heading: 'Invoices & payments',
+  description: balance > 0 ? `You owe ${money(balance)} in total. Pay your landlord directly, then they will record it and your receipt appears here.` : 'You are fully paid up. Your receipts are below.',
+}) %>
+<section class="panel" aria-labelledby="inv-title">
+  <div class="panel-head"><div><h2 id="inv-title">Invoices</h2><p><%= plural(invoices.length, 'invoice') %>, newest first</p></div></div>
+  <%- include('../partials/invoice-table', { invoices, base: '/tenant', showTenant: false, empty: { icon: 'receipt-text', text: 'No invoices yet. Your landlord\'s invoices will appear here.' } }) %>
 </section>
-<section class="card">
-  <h2>Payment history</h2>
-  <%- include('../partials/payment-table', { payments, base: '/tenant', showTenant: false }) %>
+<section class="panel" aria-labelledby="pay-title">
+  <div class="panel-head"><div><h2 id="pay-title">Payments and receipts</h2><p>Open a receipt to view or print it</p></div></div>
+  <%- include('../partials/payment-table', { payments, base: '/tenant', showTenant: false, empty: { icon: 'wallet', text: 'No payments recorded yet. Receipts appear here once your landlord records a payment.' } }) %>
 </section>
 <%- include('../partials/footer') %>

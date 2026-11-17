@@ -1,60 +1,41 @@
-<%# views/landlord/lease-form.ejs — create a lease on a vacant unit %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div>
-    <a class="back" href="/landlord/leases">&larr; Leases</a>
-    <h1>New lease</h1>
-    <p class="muted">The unit will be marked occupied and the first invoice is generated automatically.</p>
-  </div>
-</div>
-<section class="card form-card">
-  <%- include('../partials/errors') %>
+<%# views/landlord/lease-form.ejs — let a vacant unit to a tenant %>
+<%- include('../partials/header', { crumbs: [['Leases', '/landlord/leases'], ['New lease']] }) %>
+<%- include('../partials/page-header', { heading: 'New lease', description: 'The unit is marked occupied and the first rent invoice is created automatically, due on the start date.' }) %>
+<%- include('../partials/errors') %>
+<section class="panel">
   <% if (!vacantUnits.length) { %>
-    <p class="empty">You have no vacant units. <a href="/landlord/properties">Add a unit</a> or end a lease first.</p>
+    <%- include('../partials/empty', { e: { icon: 'door-open', text: 'You have no vacant units to let. Add a unit, or end a lease that has finished.', action: { label: 'Go to properties', href: '/landlord/properties', icon: 'building-2' } } }) %>
   <% } else { %>
-  <form method="post" action="/landlord/leases" class="form">
-    <label>Vacant unit
-      <select name="unit_id" required>
-        <option value="">-- choose a unit --</option>
-        <% vacantUnits.forEach((u) => { %>
-          <option value="<%= u.id %>" <%= String(values.unit_id) === String(u.id) ? 'selected' : '' %>>
-            <%= u.property_name %> - <%= u.unit_number %> (<%= money(u.rent_amount) %>)
-          </option>
-        <% }) %>
-      </select>
-    </label>
-    <label>Tenant
-      <select name="tenant_id" required>
-        <option value="">-- choose a tenant --</option>
-        <% tenants.forEach((t) => { %>
-          <option value="<%= t.id %>" <%= String(values.tenant_id) === String(t.id) ? 'selected' : '' %>><%= t.name %> (<%= t.email %>)</option>
-        <% }) %>
-      </select>
-    </label>
-    <p class="muted small">Tenant not listed? <a href="/landlord/tenants/new">Create a tenant account</a>.</p>
-    <div class="form-row">
-      <label>Start date
-        <input type="date" name="start_date" value="<%= values.start_date || '' %>" required>
-      </label>
-      <label>End date
-        <input type="date" name="end_date" value="<%= values.end_date || '' %>" required>
-      </label>
+  <form method="post" action="/landlord/leases" novalidate>
+    <div class="form-section">
+      <div class="form-section-intro"><h2>Unit and tenant</h2><p>Only vacant units are listed. A tenant can hold one active lease at a time.</p></div>
+      <div class="form-fields">
+        <%- include('../partials/field', { f: { name: 'unit_id', label: 'Vacant unit', type: 'select', value: values.unit_id, required: true, width: 'lg', placeholderOption: 'Choose a unit', options: vacantUnits.map((u) => [u.id, `${u.property_name} - ${u.unit_number} (${money(u.rent_amount)})`]) } }) %>
+        <%- include('../partials/field', { f: { name: 'tenant_id', label: 'Tenant', type: 'select', value: values.tenant_id, required: true, width: 'lg', placeholderOption: 'Choose a tenant', options: tenants.map((t) => [t.id, `${t.name} (${t.email})`]) } }) %>
+        <p class="small muted">Not in the list? <a href="/landlord/tenants/new">Add a tenant account</a> first.</p>
+      </div>
     </div>
-    <div class="form-row">
-      <label>Rent amount (₦) &mdash; leave blank to use the unit's rent
-        <input type="number" name="rent_amount" value="<%= values.rent_amount %>" min="1" step="0.01">
-      </label>
-      <label>Rent frequency
-        <select name="rent_frequency">
-          <option value="yearly" <%= values.rent_frequency === 'yearly' ? 'selected' : '' %>>Yearly</option>
-          <option value="monthly" <%= values.rent_frequency === 'monthly' ? 'selected' : '' %>>Monthly</option>
-        </select>
-      </label>
+    <div class="form-section">
+      <div class="form-section-intro"><h2>Term</h2><p>Leases in Nigeria usually run for a year. The end date must be after the start date.</p></div>
+      <div class="form-fields">
+        <div class="form-row">
+          <%- include('../partials/field', { f: { name: 'start_date', label: 'Start date', type: 'date', value: values.start_date, required: true, width: 'sm' } }) %>
+          <%- include('../partials/field', { f: { name: 'end_date', label: 'End date', type: 'date', value: values.end_date, required: true, width: 'sm' } }) %>
+        </div>
+      </div>
     </div>
-    <label>Caution deposit (₦)
-      <input type="number" name="deposit" value="<%= values.deposit %>" min="0" step="0.01">
-    </label>
+    <div class="form-section">
+      <div class="form-section-intro"><h2>Rent</h2><p>Leave the rent blank to use the unit's listed rent.</p></div>
+      <div class="form-fields">
+        <div class="form-row">
+          <%- include('../partials/field', { f: { name: 'rent_amount', label: 'Rent amount', type: 'number', prefix: '₦', value: values.rent_amount, optional: true, min: 1, step: '0.01', width: 'sm', inputmode: 'decimal' } }) %>
+          <%- include('../partials/field', { f: { name: 'rent_frequency', label: 'Paid', type: 'select', value: values.rent_frequency, width: 'sm', options: [['yearly', 'Yearly'], ['monthly', 'Monthly']] } }) %>
+        </div>
+        <%- include('../partials/field', { f: { name: 'deposit', label: 'Caution deposit', type: 'number', prefix: '₦', value: values.deposit, min: 0, step: '0.01', width: 'sm', inputmode: 'decimal', help: 'Refundable security deposit. Enter 0 if none.' } }) %>
+      </div>
+    </div>
     <div class="form-actions">
+      <a class="btn btn-ghost" href="/landlord/leases">Cancel</a>
       <button type="submit" class="btn btn-primary">Create lease</button>
     </div>
   </form>

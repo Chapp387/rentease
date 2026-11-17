@@ -12,7 +12,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import db from '../db.js';
 import { requireAuth } from '../middleware.js';
-import { clean, isEmail, oneOf } from '../validation.js';
+import { clean, isEmail, oneOf, fieldError } from '../validation.js';
 
 const router = Router();
 
@@ -75,14 +75,14 @@ router.post('/register', (req, res, next) => {
 
   // Validate the form
   const errors = [];
-  if (values.name.length < 2) errors.push('Please enter your full name.');
-  if (!isEmail(values.email)) errors.push('Please enter a valid email address.');
+  if (values.name.length < 2) errors.push(fieldError('name', 'Please enter your full name.'));
+  if (!isEmail(values.email)) errors.push(fieldError('email', 'Please enter a valid email address.'));
   // Admin accounts cannot be self-registered: only landlord or tenant is allowed.
-  if (!oneOf(values.role, ['landlord', 'tenant'])) errors.push('Please choose Landlord or Tenant.');
-  if (password.length < 6) errors.push('Password must be at least 6 characters.');
-  if (password !== confirm) errors.push('Passwords do not match.');
+  if (!oneOf(values.role, ['landlord', 'tenant'])) errors.push(fieldError('role', 'Please choose Landlord or Tenant.'));
+  if (password.length < 6) errors.push(fieldError('password', 'Password must be at least 6 characters.'));
+  if (password !== confirm) errors.push(fieldError('confirm_password', 'Passwords do not match.'));
   if (!errors.length && db.prepare('SELECT id FROM users WHERE email = ?').get(values.email)) {
-    errors.push('An account with this email already exists.');
+    errors.push(fieldError('email', 'An account with this email already exists.'));
   }
   if (errors.length) {
     return res.status(400).render('auth/register', { title: 'Create account', errors, values });
@@ -132,9 +132,9 @@ router.post('/profile/password', requireAuth, (req, res) => {
   const { password_hash } = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(req.user.id);
 
   const errors = [];
-  if (!bcrypt.compareSync(current, password_hash)) errors.push('Your current password is incorrect.');
-  if (password.length < 6) errors.push('New password must be at least 6 characters.');
-  if (password !== confirm) errors.push('New passwords do not match.');
+  if (!bcrypt.compareSync(current, password_hash)) errors.push(fieldError('current_password', 'Your current password is incorrect.'));
+  if (password.length < 6) errors.push(fieldError('new_password', 'New password must be at least 6 characters.'));
+  if (password !== confirm) errors.push(fieldError('confirm_password', 'New passwords do not match.'));
   if (errors.length) {
     return res.status(400).render('profile', { title: 'My profile', errors, values: req.user });
   }

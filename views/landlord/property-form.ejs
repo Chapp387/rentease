@@ -1,37 +1,32 @@
 <%# views/landlord/property-form.ejs — add or edit a property %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div>
-    <a class="back" href="<%= property ? '/landlord/properties/' + property.id : '/landlord/properties' %>">&larr; Back</a>
-    <h1><%= property ? 'Edit property' : 'New property' %></h1>
-  </div>
-</div>
-<section class="card form-card">
-  <%- include('../partials/errors') %>
-  <form method="post" action="<%= property ? '/landlord/properties/' + property.id : '/landlord/properties' %>" class="form">
-    <label>Property name
-      <input type="text" name="name" value="<%= values.name || '' %>" required maxlength="100" placeholder="e.g. Palm Grove Apartments">
-    </label>
-    <label>Address
-      <input type="text" name="address" value="<%= values.address || '' %>" required maxlength="200">
-    </label>
-    <div class="form-row">
-      <label>City
-        <input type="text" name="city" value="<%= values.city || '' %>" required maxlength="60">
-      </label>
-      <label>Type
-        <select name="type" required>
-          <% ['apartment', 'house', 'duplex', 'hostel', 'commercial'].forEach((t) => { %>
-            <option value="<%= t %>" <%= values.type === t ? 'selected' : '' %>><%= cap(t) %></option>
-          <% }) %>
-        </select>
-      </label>
+<%- include('../partials/header', { crumbs: property ? [['Properties', '/landlord/properties'], [property.name, '/landlord/properties/' + property.id], ['Edit']] : [['Properties', '/landlord/properties'], ['New property']] }) %>
+<%- include('../partials/page-header', {
+  heading: property ? 'Edit property' : 'Add a property',
+  description: property ? 'Update the name, address or type of ' + property.name + '.' : 'A property is a building or compound. You will add its flats, rooms or shops on the next page.',
+}) %>
+
+<%- include('../partials/errors') %>
+
+<section class="panel">
+  <form method="post" action="<%= property ? '/landlord/properties/' + property.id : '/landlord/properties' %>" novalidate>
+    <div class="form-section">
+      <div class="form-section-intro"><h2>Property</h2><p>How you and your tenants refer to it.</p></div>
+      <div class="form-fields">
+        <%- include('../partials/field', { f: { name: 'name', label: 'Property name', value: values.name, required: true, maxlength: 100, width: 'md', placeholder: 'e.g. Palm Grove Apartments' } }) %>
+        <%- include('../partials/field', { f: { name: 'type', label: 'Type', type: 'select', value: values.type, required: true, width: 'sm', options: [['apartment', 'Apartment'], ['house', 'House'], ['duplex', 'Duplex'], ['hostel', 'Hostel'], ['commercial', 'Commercial']] } }) %>
+        <%- include('../partials/field', { f: { name: 'description', label: 'Description', type: 'textarea', value: values.description, optional: true, rows: 3, maxlength: 1000, width: 'lg', help: 'Amenities or notes, e.g. "24-hour power, gated, parking for 2 cars".' } }) %>
+      </div>
     </div>
-    <label>Description (optional)
-      <textarea name="description" rows="3" maxlength="1000"><%= values.description || '' %></textarea>
-    </label>
+    <div class="form-section">
+      <div class="form-section-intro"><h2>Location</h2><p>Shown on invoices and receipts.</p></div>
+      <div class="form-fields">
+        <%- include('../partials/field', { f: { name: 'address', label: 'Street address', value: values.address, required: true, maxlength: 200, width: 'lg', placeholder: 'e.g. 12 Admiralty Way, Lekki Phase 1' } }) %>
+        <%- include('../partials/field', { f: { name: 'city', label: 'City', value: values.city, required: true, maxlength: 60, width: 'sm', placeholder: 'e.g. Lagos' } }) %>
+      </div>
+    </div>
     <div class="form-actions">
-      <button type="submit" class="btn btn-primary"><%= property ? 'Save changes' : 'Create property' %></button>
+      <a class="btn btn-ghost" href="<%= property ? '/landlord/properties/' + property.id : '/landlord/properties' %>">Cancel</a>
+      <button type="submit" class="btn btn-primary"><%= property ? 'Save changes' : 'Add property' %></button>
     </div>
   </form>
 </section>

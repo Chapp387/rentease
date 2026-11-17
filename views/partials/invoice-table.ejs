@@ -1,32 +1,37 @@
 <%#
-  views/partials/invoice-table.ejs — table of invoices.
-  Expects: invoices, base ('/admin', '/landlord' or '/tenant'), showTenant (true/false)
+  views/partials/invoice-table.ejs — invoices with amount, balance and status.
+  Params: invoices, base ('/admin', '/landlord' or '/tenant'), showTenant (true/false),
+          empty (optional empty-state object for partials/empty.ejs)
 %>
 <% if (!invoices.length) { %>
-  <p class="empty">No invoices found.</p>
+  <%- include('empty', { e: typeof empty !== 'undefined' && empty ? empty : { icon: 'receipt-text', text: 'No invoices here yet.' } }) %>
 <% } else { %>
   <div class="table-wrap">
-    <table>
+    <table class="table table--stack">
       <thead>
         <tr>
-          <th>Invoice</th><th>Period</th>
-          <% if (showTenant) { %><th>Tenant</th><% } %>
-          <th>Property / unit</th><th>Due date</th>
-          <th class="num">Amount</th><th class="num">Paid</th><th class="num">Balance</th><th>Status</th>
+          <th scope="col">Invoice</th>
+          <th scope="col"><%= showTenant ? 'Tenant' : 'Property' %></th>
+          <th scope="col">Due</th>
+          <th scope="col" class="num">Amount</th>
+          <th scope="col" class="num">Paid</th>
+          <th scope="col" class="num">Balance</th>
+          <th scope="col">Status</th>
         </tr>
       </thead>
       <tbody>
         <% invoices.forEach((i) => { %>
           <tr>
-            <td><a href="<%= base %>/invoices/<%= i.id %>"><%= i.invoice_number %></a></td>
-            <td><%= i.period_label %></td>
-            <% if (showTenant) { %><td><%= i.tenant_name %></td><% } %>
-            <td><%= i.property_name %> &middot; <%= i.unit_number %></td>
-            <td><%= date(i.due_date) %></td>
-            <td class="num"><%= money(i.amount) %></td>
-            <td class="num"><%= money(i.paid) %></td>
-            <td class="num"><strong><%= money(i.balance) %></strong></td>
-            <td><span class="badge badge-<%= i.status %>"><%= cap(i.status) %></span></td>
+            <td><a class="id" href="<%= base %>/invoices/<%= i.id %>"><%= i.invoice_number %></a><span class="cell-sub"><%= i.period_label %></span></td>
+            <td data-label="<%= showTenant ? 'Tenant' : 'Property' %>">
+              <% if (showTenant) { %><%= i.tenant_name %><span class="cell-sub"><%= i.property_name %> · <%= i.unit_number %></span>
+              <% } else { %><%= i.property_name %><span class="cell-sub"><%= i.unit_number %></span><% } %>
+            </td>
+            <td data-label="Due" class="num"><%= date(i.due_date) %></td>
+            <td data-label="Amount" class="num"><%= money(i.amount) %></td>
+            <td data-label="Paid" class="num"><%= money(i.paid) %></td>
+            <td data-label="Balance" class="num strong<%= i.balance > 0 && i.status === 'overdue' ? ' text-danger' : '' %>"><%= money(i.balance) %></td>
+            <td data-label="Status"><%- include('badge', { status: i.status }) %></td>
           </tr>
         <% }) %>
       </tbody>

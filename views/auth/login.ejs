@@ -1,39 +1,43 @@
-<%# views/auth/login.ejs — login form + demo credentials for testing %>
+<%# views/auth/login.ejs — sign in (split layout) with the demo accounts %>
 <%- include('../partials/header') %>
-<div class="auth-wrap">
-  <section class="card auth-card">
-    <div class="brand brand-dark auth-brand"><span class="brand-mark">R</span> RentEase</div>
-    <h1>Log in</h1>
-    <p class="muted">Property Rental Management System</p>
+<div class="auth">
+  <%- include('../partials/auth-story') %>
+  <div class="auth-main">
+    <section class="auth-form-wrap" aria-labelledby="login-title">
+      <header>
+        <h1 id="login-title">Log in</h1>
+        <p>Welcome back. Use the email you registered with.</p>
+      </header>
+      <%- include('../partials/flash') %>
+      <%- include('../partials/errors') %>
+      <form method="post" action="/login" class="auth-form" data-login-form novalidate>
+        <%- include('../partials/field', { f: { name: 'email', label: 'Email', type: 'email', value: values.email, required: true, autofocus: true, autocomplete: 'username', inputmode: 'email' } }) %>
+        <%- include('../partials/field', { f: { name: 'password', label: 'Password', type: 'password', required: true, autocomplete: 'current-password' } }) %>
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+      </form>
+      <p class="auth-switch">New to RentEase? <a href="/register">Create an account</a></p>
+    </section>
 
-    <%- include('../partials/errors') %>
-
-    <form method="post" action="/login" class="form">
-      <label>Email
-        <input type="email" name="email" value="<%= values.email || '' %>" required autofocus autocomplete="username">
-      </label>
-      <label>Password
-        <input type="password" name="password" required autocomplete="current-password">
-      </label>
-      <button type="submit" class="btn btn-primary btn-block">Log in</button>
-    </form>
-    <p class="auth-switch">No account yet? <a href="/register">Create one</a></p>
-  </section>
-
-  <section class="card demo-card">
-    <h2>Demo accounts</h2>
-    <p class="muted">Use any of these to test the system.</p>
-    <table class="demo-table">
-      <thead><tr><th>Role</th><th>Email</th><th>Password</th></tr></thead>
-      <tbody>
-        <tr><td><span class="badge badge-role-admin">Admin</span></td><td>admin@rentease.test</td><td>admin123</td></tr>
-        <tr><td><span class="badge badge-role-landlord">Landlord</span></td><td>landlord@rentease.test</td><td>landlord123</td></tr>
-        <tr><td><span class="badge badge-role-landlord">Landlord</span></td><td>grace@rentease.test</td><td>landlord123</td></tr>
-        <tr><td><span class="badge badge-role-tenant">Tenant</span></td><td>tenant@rentease.test</td><td>tenant123</td></tr>
-        <tr><td><span class="badge badge-role-tenant">Tenant</span></td><td>amina@rentease.test</td><td>tenant123</td></tr>
-        <tr><td><span class="badge badge-role-tenant">Tenant</span></td><td>chidi@rentease.test</td><td>tenant123</td></tr>
-      </tbody>
-    </table>
-  </section>
+    <section class="demo" aria-labelledby="demo-title">
+      <h3 id="demo-title">Demo accounts</h3>
+      <p>For testing. Every account shares the demo data; passwords are shown in full.</p>
+      <ul class="demo-list">
+        <% [
+          ['admin', 'admin@rentease.test', 'admin123', 'System administrator'],
+          ['landlord', 'landlord@rentease.test', 'landlord123', 'Adebayo Johnson'],
+          ['landlord', 'grace@rentease.test', 'landlord123', 'Grace Okafor'],
+          ['tenant', 'tenant@rentease.test', 'tenant123', 'Tunde Bakare'],
+          ['tenant', 'amina@rentease.test', 'tenant123', 'Amina Yusuf'],
+          ['tenant', 'chidi@rentease.test', 'tenant123', 'Chidi Eze · past tenant'],
+        ].forEach(([role, email, password, who]) => { %>
+          <li>
+            <%- include('../partials/badge', { status: role }) %>
+            <div class="demo-who"><code><%= email %></code><span><%= who %> · <span class="num"><%= password %></span></span></div>
+            <button type="button" class="btn btn-ghost btn-sm" data-fill-email="<%= email %>" data-fill-password="<%= password %>" hidden aria-label="Fill in <%= email %>">Use</button>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+  </div>
 </div>
 <%- include('../partials/footer') %>

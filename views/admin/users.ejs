@@ -1,42 +1,41 @@
-<%# views/admin/users.ejs — list of users with a role filter %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div><h1>Users</h1><p class="muted"><%= users.length %> user(s)</p></div>
-  <a class="btn btn-primary" href="/admin/users/new">+ New user</a>
-</div>
+<%# views/admin/users.ejs — all accounts, filterable by role %>
+<%- include('../partials/header', { crumbs: [['Users']] }) %>
+<%- include('../partials/page-header', {
+  heading: 'Users',
+  description: 'Everyone who can log in. Deleting a user also deletes their properties, leases and invoices.',
+  actions: [{ label: 'New user', href: '/admin/users/new', variant: 'primary', icon: 'user-plus' }],
+}) %>
 
-<div class="filters">
-  <a href="/admin/users" class="<%= !role ? 'active' : '' %>">All</a>
-  <% ['admin', 'landlord', 'tenant'].forEach((r) => { %>
-    <a href="/admin/users?role=<%= r %>" class="<%= role === r ? 'active' : '' %>"><%= cap(r) %>s</a>
-  <% }) %>
-</div>
-
-<section class="card">
+<section class="panel">
+  <%- include('../partials/toolbar', { t: { url: '/admin/users', param: 'role', options: [['admin', 'Admins'], ['landlord', 'Landlords'], ['tenant', 'Tenants']], current: role, count: users.length, noun: ['user', 'users'] } }) %>
+  <% if (!users.length) { %>
+    <%- include('../partials/empty', { e: { icon: 'users', text: 'No users with this role yet.', action: { label: 'New user', href: '/admin/users/new', icon: 'user-plus' } } }) %>
+  <% } else { %>
   <div class="table-wrap">
-    <table>
-      <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th></th></tr></thead>
+    <table class="table table--stack">
+      <thead>
+        <tr><th scope="col">Name</th><th scope="col">Phone</th><th scope="col">Role</th><th scope="col">Joined</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+      </thead>
       <tbody>
         <% users.forEach((u) => { %>
           <tr>
-            <td><%= u.name %><% if (u.id === currentUser.id) { %> <span class="muted">(you)</span><% } %></td>
-            <td><%= u.email %></td>
-            <td><%= u.phone || '-' %></td>
-            <td><span class="badge badge-role-<%= u.role %>"><%= cap(u.role) %></span></td>
-            <td><%= date(u.created_at) %></td>
-            <td class="actions">
-              <a class="btn btn-small" href="/admin/users/<%= u.id %>/edit">Edit</a>
-              <% if (u.id !== currentUser.id) { %>
-                <form method="post" action="/admin/users/<%= u.id %>/delete" class="inline">
-                  <button type="submit" class="btn btn-small btn-danger">Delete</button>
-                </form>
-              <% } %>
+            <td><span class="strong"><%= u.name %></span><% if (u.id === currentUser.id) { %> <span class="muted">(you)</span><% } %><span class="cell-sub"><%= u.email %></span></td>
+            <td data-label="Phone" class="num"><%= u.phone || '—' %></td>
+            <td data-label="Role"><%- include('../partials/badge', { status: u.role }) %></td>
+            <td data-label="Joined" class="num"><%= date(u.created_at) %></td>
+            <td class="end">
+              <div class="row-actions">
+                <a class="btn btn-ghost btn-sm" href="/admin/users/<%= u.id %>/edit"><%- include('../partials/icon', { name: 'pencil', size: 16 }) %>Edit</a>
+                <% if (u.id !== currentUser.id) { %>
+                  <%- include('../partials/confirm', { c: { label: 'Delete', size: 'sm', action: '/admin/users/' + u.id + '/delete', question: 'Delete ' + u.name + '?', detail: u.role === 'landlord' ? 'Their properties, units, leases, invoices and payments are deleted too.' : u.role === 'tenant' ? 'Their leases, invoices and payments are deleted, and any unit they occupy becomes vacant.' : 'They will no longer be able to log in.', confirmLabel: 'Delete user' } }) %>
+                <% } %>
+              </div>
             </td>
           </tr>
         <% }) %>
       </tbody>
     </table>
   </div>
-  <p class="muted small">Deleting a user also deletes their related records (properties, leases, invoices). A deleted tenant's unit becomes vacant.</p>
+  <% } %>
 </section>
 <%- include('../partials/footer') %>

@@ -1,39 +1,32 @@
-<%# views/auth/register.ejs — self registration (Landlord or Tenant only) %>
+<%# views/auth/register.ejs — create a landlord or tenant account (split layout) %>
 <%- include('../partials/header') %>
-<div class="auth-wrap">
-  <section class="card auth-card">
-    <div class="brand brand-dark auth-brand"><span class="brand-mark">R</span> RentEase</div>
-    <h1>Create an account</h1>
-    <p class="muted">Register as a landlord or a tenant.</p>
-
-    <%- include('../partials/errors') %>
-
-    <form method="post" action="/register" class="form">
-      <label>Full name
-        <input type="text" name="name" value="<%= values.name || '' %>" required maxlength="100">
-      </label>
-      <label>Email
-        <input type="email" name="email" value="<%= values.email || '' %>" required maxlength="120">
-      </label>
-      <label>Phone (optional)
-        <input type="tel" name="phone" value="<%= values.phone || '' %>" maxlength="20">
-      </label>
-      <fieldset class="role-choice">
-        <legend>I am a</legend>
-        <label class="radio"><input type="radio" name="role" value="tenant" <%= values.role === 'tenant' ? 'checked' : '' %>> Tenant</label>
-        <label class="radio"><input type="radio" name="role" value="landlord" <%= values.role === 'landlord' ? 'checked' : '' %>> Landlord</label>
-      </fieldset>
-      <div class="form-row">
-        <label>Password
-          <input type="password" name="password" required minlength="6" autocomplete="new-password">
-        </label>
-        <label>Confirm password
-          <input type="password" name="confirm_password" required minlength="6" autocomplete="new-password">
-        </label>
-      </div>
-      <button type="submit" class="btn btn-primary btn-block">Create account</button>
-    </form>
-    <p class="auth-switch">Already registered? <a href="/login">Log in</a></p>
-  </section>
+<div class="auth">
+  <%- include('../partials/auth-story') %>
+  <div class="auth-main">
+    <section class="auth-form-wrap" aria-labelledby="register-title">
+      <header>
+        <h1 id="register-title">Create your account</h1>
+        <p>Landlords manage properties and rent. Tenants see their lease, invoices and repairs.</p>
+      </header>
+      <%- include('../partials/flash') %>
+      <%- include('../partials/errors') %>
+      <form method="post" action="/register" class="auth-form" novalidate>
+        <fieldset class="choice-group">
+          <legend>I am a</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="role" value="tenant"<%= values.role === 'tenant' ? ' checked' : '' %>><span><strong>Tenant</strong><span>I rent a flat, room or shop</span></span></label>
+            <label class="choice"><input type="radio" name="role" value="landlord"<%= values.role === 'landlord' ? ' checked' : '' %>><span><strong>Landlord</strong><span>I own or manage property</span></span></label>
+          </div>
+        </fieldset>
+        <%- include('../partials/field', { f: { name: 'name', label: 'Full name', value: values.name, required: true, maxlength: 100, autocomplete: 'name' } }) %>
+        <%- include('../partials/field', { f: { name: 'email', label: 'Email', type: 'email', value: values.email, required: true, maxlength: 120, autocomplete: 'email', inputmode: 'email' } }) %>
+        <%- include('../partials/field', { f: { name: 'phone', label: 'Phone number', type: 'tel', value: values.phone, optional: true, maxlength: 20, autocomplete: 'tel', placeholder: '0803 123 4567' } }) %>
+        <%- include('../partials/field', { f: { name: 'password', label: 'Password', type: 'password', required: true, minlength: 6, autocomplete: 'new-password', help: 'At least 6 characters.' } }) %>
+        <%- include('../partials/field', { f: { name: 'confirm_password', label: 'Confirm password', type: 'password', required: true, minlength: 6, autocomplete: 'new-password' } }) %>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
+    </section>
+  </div>
 </div>
 <%- include('../partials/footer') %>

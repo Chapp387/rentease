@@ -1,10 +1,12 @@
-<%# views/landlord/payments.ejs — all payments received %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div><h1>Payments</h1><p class="muted">Payments are recorded from an invoice page.</p></div>
-  <a class="btn" href="/landlord/invoices">Go to invoices</a>
-</div>
-<section class="card">
-  <%- include('../partials/payment-table', { payments, base: '/landlord', showTenant: true }) %>
+<%# views/landlord/payments.ejs — every payment received, with receipts %>
+<%- include('../partials/header', { crumbs: [['Payments']] }) %>
+<% const total = payments.reduce((s, p) => s + p.amount, 0); %>
+<%- include('../partials/page-header', {
+  heading: 'Payments',
+  description: payments.length ? `${plural(payments.length, 'payment')} received, ${money(total)} in total. To record a new one, open the tenant's invoice.` : 'Payments are recorded from an invoice.',
+  actions: [{ label: 'Go to invoices', href: '/landlord/invoices', variant: 'secondary', icon: 'receipt-text' }],
+}) %>
+<section class="panel">
+  <%- include('../partials/payment-table', { payments, base: '/landlord', showTenant: true, empty: { icon: 'wallet', text: 'No payments yet. Open an invoice and choose "Record payment" when a tenant pays.', action: { label: 'Go to invoices', href: '/landlord/invoices', icon: 'receipt-text' } } }) %>
 </section>
 <%- include('../partials/footer') %>

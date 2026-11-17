@@ -1,69 +1,111 @@
 <%#
-  views/invoice.ejs — invoice detail page, shared by all roles.
-  Shows the invoice, its payments and the balance. When canRecordPayment
-  is true (landlord, unpaid balance) a "record payment" form is shown.
+  views/invoice.ejs — invoice page, shared by all roles. Shown as a printable document.
+  Landlords get a "Record a payment" panel beside it while there is a balance.
   Expects: invoice, payments, base, canRecordPayment, errors, values
 %>
-<%- include('partials/header') %>
-<div class="page-head">
-  <div>
-    <a class="back" href="<%= base %>/invoices">&larr; Invoices</a>
-    <h1>Invoice <%= invoice.invoice_number %></h1>
-    <p class="muted"><%= invoice.period_label %></p>
+<%- include('partials/header', { crumbs: [[base === '/tenant' ? 'Invoices & payments' : base === '/admin' ? 'Invoices & payments' : 'Invoices', base + '/invoices'], [invoice.invoice_number]] }) %>
+<% const stampFor = { paid: 'Paid', overdue: 'Overdue', partial: 'Part paid' }; %>
+
+<div class="doc-toolbar no-print">
+  <span class="doc-toolbar-status">Status <%- include('partials/badge', { status: invoice.status, size: 'lg' }) %></span>
+  <div class="page-actions">
+    <%- include('partials/action', { a: { label: 'Print invoice', print: true, variant: 'secondary' } }) %>
   </div>
-  <span class="badge badge-lg badge-<%= invoice.status %>"><%= cap(invoice.status) %></span>
 </div>
 
-<div class="stats">
-  <div class="stat"><span class="stat-label">Amount</span><span class="stat-value"><%= money(invoice.amount) %></span></div>
-  <div class="stat"><span class="stat-label">Paid</span><span class="stat-value text-green"><%= money(invoice.paid) %></span></div>
-  <div class="stat"><span class="stat-label">Balance</span><span class="stat-value <%= invoice.balance > 0 ? 'text-red' : '' %>"><%= money(invoice.balance) %></span></div>
-  <div class="stat"><span class="stat-label">Due date</span><span class="stat-value"><%= date(invoice.due_date) %></span></div>
-</div>
+<div class="doc-layout<%= canRecordPayment ? '' : ' doc-layout--single' %>">
+  <article class="doc" aria-label="Invoice <%= invoice.invoice_number %>">
+    <%- include('partials/doc-head', { docTitle: 'Invoice', number: invoice.invoice_number }) %>
 
-<div class="grid-2">
-  <section class="card">
-    <h2>Details</h2>
-    <dl class="details">
-      <dt>Tenant</dt><dd><%= invoice.tenant_name %> (<%= invoice.tenant_email %>)</dd>
-      <dt>Property</dt><dd><%= invoice.property_name %> &middot; <%= invoice.unit_number %></dd>
-      <dt>Address</dt><dd><%= invoice.address %>, <%= invoice.city %></dd>
-      <dt>Landlord</dt><dd><%= invoice.landlord_name %> (<%= invoice.landlord_phone || invoice.landlord_email %>)</dd>
-      <dt>Issued</dt><dd><%= date(invoice.created_at) %></dd>
+    <dl class="doc-meta">
+      <div><dt>Invoice no.</dt><dd><%= invoice.invoice_number %></dd></div>
+      <div><dt>Issued</dt><dd><%= date(invoice.created_at) %></dd></div>
+      <div><dt>Due</dt><dd><%= date(invoice.due_date) %></dd></div>
+      <div><dt>Status</dt><dd><%= cap(invoice.status) %></dd></div>
     </dl>
-  </section>
+
+    <div class="doc-parties">
+      <div>
+        <p class="doc-label">Billed to</p>
+        <address>
+          <strong><%= invoice.tenant_name %></strong><br>
+          <%= invoice.property_name %>, <%= invoice.unit_number %><br>
+          <%= invoice.address %>, <%= invoice.city %><br>
+          <span class="muted"><%= invoice.tenant_email %><% if (invoice.tenant_phone) { %> · <span class="num"><%= invoice.tenant_phone %></span><% } %></span>
+        </address>
+      </div>
+      <div>
+        <p class="doc-label">From</p>
+        <address>
+          <strong><%= invoice.landlord_name %></strong><br>
+          Landlord<br>
+          <span class="muted"><%= invoice.landlord_email %><% if (invoice.landlord_phone) { %> · <span class="num"><%= invoice.landlord_phone %></span><% } %></span>
+        </address>
+      </div>
+    </div>
+
+    <table class="doc-lines">
+      <thead><tr><th scope="col" class="line-no">#</th><th scope="col">Description</th><th scope="col" class="hide-sm">Unit</th><th scope="col" class="num">Amount</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="line-no">1</td>
+          <td><strong><%= invoice.period_label %></strong><br><span class="muted small"><%= invoice.rent_frequency === 'monthly' ? 'Monthly' : 'Yearly' %> rent</span></td>
+          <td class="hide-sm"><%= invoice.property_name %> · <%= invoice.unit_number %></td>
+          <td class="num"><%= money(invoice.amount) %></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="doc-summary">
+      <% if (stampFor[invoice.status]) { %><div class="stamp stamp--<%= invoice.status %>" aria-hidden="true"><%= stampFor[invoice.status] %></div><% } %>
+      <dl class="doc-totals">
+        <dt>Subtotal</dt><dd><%= money(invoice.amount) %></dd>
+        <dt>Paid to date</dt><dd><%= invoice.paid ? '−' : '' %><%= money(invoice.paid) %></dd>
+        <dt class="is-total">Balance due</dt><dd class="is-total"><%= money(invoice.balance) %></dd>
+      </dl>
+    </div>
+
+    <section class="doc-section" aria-labelledby="received-title">
+      <p class="doc-label" id="received-title">Payments received</p>
+      <% if (!payments.length) { %>
+        <p class="muted">No payments yet.</p>
+      <% } else { %>
+        <table class="doc-lines">
+          <thead><tr><th scope="col">Receipt</th><th scope="col">Date</th><th scope="col" class="hide-sm">Method</th><th scope="col" class="num">Amount</th></tr></thead>
+          <tbody>
+            <% payments.slice().reverse().forEach((p) => { %>
+              <tr>
+                <td><a class="num" href="<%= base %>/payments/<%= p.id %>/receipt"><%= p.receipt_number %></a></td>
+                <td><span class="num"><%= date(p.paid_on) %></span></td>
+                <td class="hide-sm"><%= p.method === 'pos' ? 'POS' : p.method === 'transfer' ? 'Bank transfer' : cap(p.method) %><% if (p.reference) { %> · <span class="num"><%= p.reference %></span><% } %></td>
+                <td class="num"><%= money(p.amount) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+
+    <footer class="doc-foot">
+      <span>Please quote <strong class="num"><%= invoice.invoice_number %></strong> when you pay.</span>
+      <span>Issued with RentEase · <span class="num"><%= date(invoice.created_at) %></span></span>
+    </footer>
+  </article>
 
   <% if (canRecordPayment) { %>
-    <section class="card">
-      <h2>Record a payment</h2>
-      <%- include('partials/errors') %>
-      <form method="post" action="/landlord/invoices/<%= invoice.id %>/payments" class="form">
-        <label>Amount (₦) &mdash; balance is <%= money(invoice.balance) %>
-          <input type="number" name="amount" value="<%= values.amount %>" min="0.01" step="0.01" max="<%= invoice.balance %>" required>
-        </label>
-        <div class="form-row">
-          <label>Method
-            <select name="method" required>
-              <% [['transfer', 'Bank transfer'], ['cash', 'Cash'], ['pos', 'POS'], ['cheque', 'Cheque']].forEach(([v, label]) => { %>
-                <option value="<%= v %>" <%= values.method === v ? 'selected' : '' %>><%= label %></option>
-              <% }) %>
-            </select>
-          </label>
-          <label>Date paid
-            <input type="date" name="paid_on" value="<%= values.paid_on %>" required>
-          </label>
-        </div>
-        <label>Reference (optional)
-          <input type="text" name="reference" value="<%= values.reference || '' %>" maxlength="60" placeholder="e.g. bank transfer reference">
-        </label>
-        <button type="submit" class="btn btn-primary">Record payment</button>
-      </form>
-    </section>
+    <aside class="doc-aside">
+      <section class="panel" aria-labelledby="pay-title">
+        <div class="panel-head"><div><h2 id="pay-title">Record a payment</h2><p>Balance is <span class="num"><%= money(invoice.balance) %></span>. A numbered receipt is created.</p></div></div>
+        <form method="post" action="/landlord/invoices/<%= invoice.id %>/payments" class="panel-body form" novalidate>
+          <%- include('partials/errors') %>
+          <%- include('partials/field', { f: { name: 'amount', label: 'Amount received', type: 'number', prefix: '₦', value: values.amount, required: true, min: '0.01', step: '0.01', max: invoice.balance, inputmode: 'decimal', help: 'Up to the balance. Part payments are fine.' } }) %>
+          <%- include('partials/field', { f: { name: 'method', label: 'Method', type: 'select', value: values.method, required: true, options: [['transfer', 'Bank transfer'], ['cash', 'Cash'], ['pos', 'POS'], ['cheque', 'Cheque']] } }) %>
+          <%- include('partials/field', { f: { name: 'paid_on', label: 'Date paid', type: 'date', value: values.paid_on, required: true, width: 'sm' } }) %>
+          <%- include('partials/field', { f: { name: 'reference', label: 'Reference', value: values.reference, optional: true, maxlength: 60, placeholder: 'e.g. bank transfer reference' } }) %>
+          <button type="submit" class="btn btn-primary btn-block">Record payment</button>
+        </form>
+      </section>
+    </aside>
   <% } %>
 </div>
-
-<section class="card">
-  <h2>Payments</h2>
-  <%- include('partials/payment-table', { payments, base, showTenant: false }) %>
-</section>
 <%- include('partials/footer') %>

@@ -1,0 +1,7 @@
+<%# views/partials/flash.ejs — one-time messages (set with req.flash) with an icon. %>
+<% (locals.flash || []).forEach((f) => { const kind = f.type === 'error' ? 'error' : f.type === 'info' ? 'info' : 'success'; %>
+  <div class="flash flash--<%= kind %>" role="<%= kind === 'error' ? 'alert' : 'status' %>">
+    <%- include('icon', { name: kind === 'error' ? 'circle-alert' : kind === 'info' ? 'info' : 'circle-check' }) %>
+    <span><%= f.message %></span>
+  </div>
+<% }) %>

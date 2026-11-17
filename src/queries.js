@@ -203,3 +203,37 @@ export function moneySummary({ landlordId = null, tenantId = null } = {}) {
   const overdueCount = invoices.filter((i) => i.status === 'overdue').length;
   return { invoiced, collected, arrears, overdueCount };
 }
+
+/**
+ * Rent collected per month for the last 12 months (oldest first), for the
+ * dashboard bar chart. Pass landlordId to limit it to one landlord.
+ * Returns [{ key: '2026-11', label: 'Nov', value: 200000, current: true }, ...]
+ */
+export function monthlyCollected({ landlordId = null } = {}) {
+  const rows = db.prepare(`
+    SELECT substr(pa.paid_on, 1, 7) AS ym, SUM(pa.amount) AS total
+    FROM payments pa
+    JOIN invoices i ON i.id = pa.invoice_id
+    JOIN leases le ON le.id = i.lease_id
+    JOIN units u ON u.id = le.unit_id
+    JOIN properties p ON p.id = u.property_id
+    WHERE (? IS NULL OR p.landlord_id = ?)
+    GROUP BY ym
+  `).all(landlordId, landlordId);
+  const totals = Object.fromEntries(rows.map((r) => [r.ym, r.total]));
+
+  const months = [];
+  const now = new Date();
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    months.push({
+      key,
+      label: d.toLocaleString('en-GB', { month: 'short' }).slice(0, 3),
+      year: d.getFullYear(),
+      value: totals[key] || 0,
+      current: i === 0,
+    });
+  }
+  return months;
+}

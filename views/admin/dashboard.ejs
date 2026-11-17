@@ -1,43 +1,77 @@
-<%# views/admin/dashboard.ejs — system-wide statistics %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div>
-    <h1>Admin dashboard</h1>
-    <p class="muted">Overview of the whole system.</p>
+<%# views/admin/dashboard.ejs — system-wide overview for the administrator %>
+<%- include('../partials/header', { crumbs: [['Dashboard']] }) %>
+<% const year = new Date().getFullYear(); const yearTotal = chart.filter((m) => m.year === year).reduce((s, m) => s + m.value, 0); %>
+<%- include('../partials/page-header', {
+  eyebrow: longToday(),
+  heading: greeting(),
+  description: 'Every landlord, tenant and naira on RentEase, in one view.',
+  actions: [{ label: 'New user', href: '/admin/users/new', variant: 'primary', icon: 'user-plus' }],
+}) %>
+
+<h2 class="sr-only">Summary</h2>
+<div class="stats">
+  <%- include('../partials/stat', { s: { label: 'Users', icon: 'users', value: roles.admin + roles.landlord + roles.tenant, note: `${plural(roles.landlord, 'landlord')} · ${plural(roles.tenant, 'tenant')} · ${plural(roles.admin, 'admin')}`, href: '/admin/users' } }) %>
+  <%- include('../partials/stat', { s: { label: 'Properties', icon: 'building-2', value: properties, note: plural(units, 'unit') + ' in total', href: '/admin/properties' } }) %>
+  <%- include('../partials/stat', { s: { label: 'Occupancy rate', icon: 'house', value: occupancyRate + '%', meter: occupancyRate, note: `${occupied} of ${plural(units, 'unit')} occupied` } }) %>
+  <%- include('../partials/stat', { s: { label: 'Active leases', icon: 'file-text', value: activeLeases, href: '/admin/leases?status=active' } }) %>
+</div>
+<div class="stats">
+  <%- include('../partials/stat', { s: { label: 'Total invoiced', icon: 'receipt-text', value: money(totals.invoiced), href: '/admin/invoices' } }) %>
+  <%- include('../partials/stat', { s: { label: 'Total collected', icon: 'wallet', value: money(totals.collected), tone: 'success', note: totals.invoiced ? Math.round((totals.collected / totals.invoiced) * 100) + '% of everything invoiced' : '' } }) %>
+  <%- include('../partials/stat', { s: { label: 'Outstanding arrears', icon: 'triangle-alert', value: money(totals.arrears), tone: totals.arrears > 0 ? 'danger' : '', note: plural(totals.overdueCount, 'overdue invoice'), href: '/admin/invoices?status=overdue' } }) %>
+  <%- include('../partials/stat', { s: { label: 'Open maintenance', icon: 'wrench', value: openRequests, tone: openRequests ? 'warning' : '', note: 'Open or in progress', href: '/admin/maintenance' } }) %>
+</div>
+
+<div class="grid grid-main-side">
+  <section class="panel chart-panel" aria-labelledby="chart-title">
+    <div class="panel-head">
+      <div><h2 id="chart-title">Rent collected</h2><p>All landlords, last 12 months</p></div>
+      <div class="chart-legend"><span><i></i>Collected</span><span><i class="is-current"></i>This month</span></div>
+    </div>
+    <div class="panel-body">
+      <div><span class="muted small">Collected in <%= year %></span><div class="chart-total"><%= money(yearTotal) %></div></div>
+      <%- include('../partials/bar-chart', { chart }) %>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="overdue-title">
+      <div class="panel-head"><h2 id="overdue-title">Overdue invoices</h2><a class="panel-link" href="/admin/invoices?status=overdue">View all</a></div>
+      <% if (!overdueInvoices.length) { %>
+        <%- include('../partials/empty', { e: { icon: 'circle-check', text: 'Nothing overdue. Every invoice past its due date has been paid.', compact: true } }) %>
+      <% } else { %>
+        <ul class="action-list">
+          <% overdueInvoices.slice(0, 5).forEach((i) => { %>
+            <li><a class="action-row" href="/admin/invoices/<%= i.id %>">
+              <span class="action-title"><%= i.tenant_name %></span>
+              <span class="action-meta num">Due <%= date(i.due_date) %> · <%= i.unit_number %></span>
+              <span class="action-end"><span class="num strong text-danger"><%= money(i.balance) %></span></span>
+            </a></li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+    <section class="panel" aria-labelledby="repairs-title">
+      <div class="panel-head"><h2 id="repairs-title">Open maintenance</h2><a class="panel-link" href="/admin/maintenance">View all</a></div>
+      <% if (!openRequestList.length) { %>
+        <%- include('../partials/empty', { e: { icon: 'circle-check', text: 'No open maintenance requests.', compact: true } }) %>
+      <% } else { %>
+        <ul class="action-list">
+          <% openRequestList.slice(0, 5).forEach((m) => { %>
+            <li><a class="action-row" href="/admin/maintenance?status=<%= m.status %>">
+              <span class="action-title"><%= m.title %></span>
+              <span class="action-meta"><%= m.property_name %> · <%= m.unit_number %></span>
+              <span class="action-end"><%- include('../partials/badge', { status: m.status }) %></span>
+            </a></li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
   </div>
-  <a class="btn btn-primary" href="/admin/users/new">+ New user</a>
 </div>
 
-<h2 class="section-title">Users</h2>
-<div class="stats">
-  <a class="stat" href="/admin/users?role=admin"><span class="stat-label">Admins</span><span class="stat-value"><%= roles.admin %></span></a>
-  <a class="stat" href="/admin/users?role=landlord"><span class="stat-label">Landlords</span><span class="stat-value"><%= roles.landlord %></span></a>
-  <a class="stat" href="/admin/users?role=tenant"><span class="stat-label">Tenants</span><span class="stat-value"><%= roles.tenant %></span></a>
-</div>
-
-<h2 class="section-title">Properties &amp; occupancy</h2>
-<div class="stats">
-  <a class="stat" href="/admin/properties"><span class="stat-label">Properties</span><span class="stat-value"><%= properties %></span></a>
-  <div class="stat"><span class="stat-label">Units</span><span class="stat-value"><%= units %></span></div>
-  <div class="stat">
-    <span class="stat-label">Occupancy rate</span>
-    <span class="stat-value"><%= occupancyRate %>%</span>
-    <div class="bar"><div class="bar-fill" style="width: <%= occupancyRate %>%"></div></div>
-    <span class="stat-note"><%= occupied %> of <%= units %> units occupied</span>
-  </div>
-  <a class="stat" href="/admin/leases?status=active"><span class="stat-label">Active leases</span><span class="stat-value"><%= activeLeases %></span></a>
-</div>
-
-<h2 class="section-title">Finance &amp; maintenance</h2>
-<div class="stats">
-  <div class="stat"><span class="stat-label">Total invoiced</span><span class="stat-value"><%= money(totals.invoiced) %></span></div>
-  <div class="stat"><span class="stat-label">Total collected</span><span class="stat-value text-green"><%= money(totals.collected) %></span></div>
-  <a class="stat" href="/admin/invoices?status=overdue"><span class="stat-label">Outstanding arrears</span><span class="stat-value text-red"><%= money(totals.arrears) %></span><span class="stat-note"><%= totals.overdueCount %> overdue invoice(s)</span></a>
-  <a class="stat" href="/admin/maintenance"><span class="stat-label">Open maintenance</span><span class="stat-value text-amber"><%= openRequests %></span></a>
-</div>
-
-<section class="card">
-  <h2>Recent payments</h2>
+<section class="panel" aria-labelledby="payments-title">
+  <div class="panel-head"><div><h2 id="payments-title">Latest payments</h2><p>The five most recent, across all landlords</p></div><a class="panel-link" href="/admin/invoices">All invoices &amp; payments</a></div>
   <%- include('../partials/payment-table', { payments: recentPayments, base: '/admin', showTenant: true }) %>
 </section>
 <%- include('../partials/footer') %>

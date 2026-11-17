@@ -1,27 +1,28 @@
-<%# views/landlord/property.ejs — one property with its units %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div>
-    <a class="back" href="/landlord/properties">&larr; My properties</a>
-    <h1><%= property.name %></h1>
-    <p class="muted"><%= property.address %>, <%= property.city %> &middot; <%= cap(property.type) %></p>
-  </div>
-  <div class="head-actions">
-    <a class="btn" href="/landlord/properties/<%= property.id %>/edit">Edit property</a>
-    <form method="post" action="/landlord/properties/<%= property.id %>/delete" class="inline">
-      <button type="submit" class="btn btn-danger">Delete property</button>
-    </form>
-  </div>
+<%# views/landlord/property.ejs — one property and its units %>
+<%- include('../partials/header', { crumbs: [['Properties', '/landlord/properties'], [property.name]] }) %>
+<%- include('../partials/page-header', {
+  eyebrow: cap(property.type) + ' · ' + property.city,
+  heading: property.name,
+  description: property.address + ', ' + property.city,
+  actions: [
+    { label: 'Delete property', post: '/landlord/properties/' + property.id + '/delete', confirm: { question: 'Delete ' + property.name + '?', detail: 'All its units and their past leases, invoices and payments are deleted too. You can only delete a property when none of its units has an active lease.', confirmLabel: 'Delete property' } },
+    { label: 'Edit details', href: '/landlord/properties/' + property.id + '/edit', variant: 'secondary', icon: 'pencil' },
+    { label: 'Add unit', href: '/landlord/properties/' + property.id + '/units/new', variant: 'primary', icon: 'plus' },
+  ],
+}) %>
+
+<% const let_ = units.filter((u) => u.status === 'occupied').length; const rentRoll = units.filter((u) => u.status === 'occupied').reduce((s, u) => s + u.rent_amount, 0); %>
+<div class="stats">
+  <%- include('../partials/stat', { s: { label: 'Units', icon: 'door-open', value: units.length, note: `${let_} let · ${units.filter((u) => u.status === 'vacant').length} vacant · ${units.filter((u) => u.status === 'maintenance').length} under repair` } }) %>
+  <%- include('../partials/stat', { s: { label: 'Occupancy', icon: 'house', value: (units.length ? Math.round((let_ / units.length) * 100) : 0) + '%', meter: units.length ? (let_ / units.length) * 100 : 0 } }) %>
+  <%- include('../partials/stat', { s: { label: 'Rent from let units', icon: 'banknote', value: money(rentRoll), note: 'Sum of the units\' listed rent' } }) %>
 </div>
-<% if (property.description) { %>
-  <section class="card"><p><%= property.description %></p></section>
-<% } %>
-<section class="card">
-  <div class="card-head">
-    <h2>Units (<%= units.length %>)</h2>
-    <a class="btn btn-primary btn-small" href="/landlord/properties/<%= property.id %>/units/new">+ Add unit</a>
+
+<section class="panel" aria-labelledby="units-title">
+  <div class="panel-head">
+    <div><h2 id="units-title">Units</h2><p>Lease a vacant unit, or mark it under repair so it can't be let.</p></div>
   </div>
   <%- include('../partials/unit-table', { units, editable: true }) %>
-  <p class="muted small">Units with an active lease cannot be deleted. Deleting the property is blocked while any unit has an active lease.</p>
+  <% if (property.description) { %><div class="panel-foot"><%= property.description %></div><% } %>
 </section>
 <%- include('../partials/footer') %>

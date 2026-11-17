@@ -1,13 +1,13 @@
-<%# views/admin/invoices.ejs — all invoices and payments (read-only) %>
-<%- include('../partials/header') %>
-<div class="page-head"><div><h1>Invoices &amp; payments</h1><p class="muted">Read-only view of all billing in the system.</p></div></div>
-<%- include('../partials/filters', { url: '/admin/invoices', options: ['unpaid', 'partial', 'paid', 'overdue'], current: status }) %>
-<section class="card">
-  <h2>Invoices</h2>
-  <%- include('../partials/invoice-table', { invoices, base: '/admin', showTenant: true }) %>
+<%# views/admin/invoices.ejs — every invoice and payment (read-only) %>
+<%- include('../partials/header', { crumbs: [['Invoices & payments']] }) %>
+<%- include('../partials/page-header', { heading: 'Invoices & payments', description: 'All rent billed and received across RentEase. Read-only.' }) %>
+<section class="panel" aria-labelledby="inv-title">
+  <div class="panel-head"><h2 id="inv-title">Invoices</h2></div>
+  <%- include('../partials/toolbar', { t: { url: '/admin/invoices', options: ['unpaid', 'partial', 'paid', 'overdue'], current: status, count: invoices.length, noun: ['invoice', 'invoices'] } }) %>
+  <%- include('../partials/invoice-table', { invoices, base: '/admin', showTenant: true, empty: { icon: 'receipt-text', text: status ? `No ${status} invoices.` : 'No invoices yet.' } }) %>
 </section>
-<section class="card">
-  <h2>All payments</h2>
+<section class="panel" aria-labelledby="pay-title">
+  <div class="panel-head"><div><h2 id="pay-title">Payments</h2><p><%= plural(payments.length, 'payment') %>, newest first</p></div></div>
   <%- include('../partials/payment-table', { payments, base: '/admin', showTenant: true }) %>
 </section>
 <%- include('../partials/footer') %>

@@ -1,0 +1,9 @@
+<%#
+  views/partials/empty.ejs — empty state: icon + one specific sentence + optional action.
+  Param e: { icon, text, action: { label, href, icon }, compact: true|false }
+%>
+<div class="empty<%= e.compact ? ' empty--compact' : '' %>">
+  <span class="empty-icon" aria-hidden="true"><%- include('icon', { name: e.icon || 'inbox', size: 20 }) %></span>
+  <p><%= e.text %></p>
+  <% if (e.action) { %><%- include('action', { a: { variant: 'secondary', size: 'sm', ...e.action } }) %><% } %>
+</div>

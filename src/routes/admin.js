@@ -12,7 +12,7 @@ import bcrypt from 'bcryptjs';
 import db from '../db.js';
 import { requireRole } from '../middleware.js';
 import * as q from '../queries.js';
-import { clean, isEmail, oneOf, notFound, ROLES, INVOICE_STATUSES, MAINTENANCE_STATUSES } from '../validation.js';
+import { clean, isEmail, oneOf, notFound, ROLES, INVOICE_STATUSES, MAINTENANCE_STATUSES, fieldError } from '../validation.js';
 
 const router = Router();
 router.use(requireRole('admin')); // every route below is admin-only
@@ -38,6 +38,10 @@ router.get('/', (req, res) => {
     openRequests: count("SELECT COUNT(*) AS n FROM maintenance_requests WHERE status IN ('open', 'in_progress')"),
     totals: q.moneySummary(),
     recentPayments: q.listPayments().slice(0, 5),
+    // Display-only extras for the dashboard: chart + things that need attention
+    chart: q.monthlyCollected(),
+    overdueInvoices: q.listInvoices({ status: 'overdue' }),
+    openRequestList: q.listMaintenance().filter((m) => m.status === 'open' || m.status === 'in_progress'),
   });
 });
 
@@ -64,15 +68,15 @@ function validateUser(body, existing) {
   };
   const password = body.password || '';
   const errors = [];
-  if (values.name.length < 2) errors.push('Name is required.');
-  if (!isEmail(values.email)) errors.push('A valid email address is required.');
-  if (!oneOf(values.role, ROLES)) errors.push('Please choose a valid role.');
+  if (values.name.length < 2) errors.push(fieldError('name', 'Name is required.'));
+  if (!isEmail(values.email)) errors.push(fieldError('email', 'A valid email address is required.'));
+  if (!oneOf(values.role, ROLES)) errors.push(fieldError('role', 'Please choose a valid role.'));
   // Password is required for new users; optional when editing (blank = keep current one).
-  if (!existing && password.length < 6) errors.push('Password must be at least 6 characters.');
-  if (existing && password && password.length < 6) errors.push('New password must be at least 6 characters.');
+  if (!existing && password.length < 6) errors.push(fieldError('password', 'Password must be at least 6 characters.'));
+  if (existing && password && password.length < 6) errors.push(fieldError('password', 'New password must be at least 6 characters.'));
 
   const sameEmail = db.prepare('SELECT id FROM users WHERE email = ? AND id != ?').get(values.email, existing ? existing.id : 0);
-  if (sameEmail) errors.push('Another account already uses this email.');
+  if (sameEmail) errors.push(fieldError('email', 'Another account already uses this email.'));
 
   return { values, password, errors };
 }
@@ -102,10 +106,10 @@ router.post('/users/:id', (req, res) => {
 
   // Changing a role is only allowed when it cannot break existing records.
   if (values.role !== user.role) {
-    if (user.id === req.user.id) errors.push('You cannot change your own role.');
+    if (user.id === req.user.id) errors.push(fieldError('role', 'You cannot change your own role.'));
     const ownsProperties = db.prepare('SELECT 1 FROM properties WHERE landlord_id = ?').get(user.id);
     const hasLeases = db.prepare('SELECT 1 FROM leases WHERE tenant_id = ?').get(user.id);
-    if (ownsProperties || hasLeases) errors.push('This user has properties or leases, so their role cannot be changed.');
+    if (ownsProperties || hasLeases) errors.push(fieldError('role', 'This user has properties or leases, so their role cannot be changed.'));
   }
   if (errors.length) {
     return res.status(400).render('admin/user-form', { title: 'Edit user', errors, values: { ...values, id: user.id }, user });

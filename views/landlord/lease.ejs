@@ -1,44 +1,45 @@
-<%# views/landlord/lease.ejs — lease details, its invoices and the "End lease" button %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div>
-    <a class="back" href="/landlord/leases">&larr; Leases</a>
-    <h1>Lease: <%= lease.tenant_name %></h1>
-    <p class="muted"><%= lease.property_name %> &middot; <%= lease.unit_number %></p>
-  </div>
-  <div class="head-actions">
-    <span class="badge badge-lg badge-<%= lease.status %>"><%= cap(lease.status) %></span>
-    <% if (lease.status === 'active') { %>
-      <a class="btn btn-primary" href="/landlord/invoices/new?lease_id=<%= lease.id %>">Generate invoice</a>
-      <form method="post" action="/landlord/leases/<%= lease.id %>/end" class="inline">
-        <button type="submit" class="btn btn-danger">End lease</button>
-      </form>
-    <% } %>
-  </div>
-</div>
-<div class="grid-2">
-  <section class="card">
-    <h2>Lease terms</h2>
-    <dl class="details">
-      <dt>Start date</dt><dd><%= date(lease.start_date) %></dd>
-      <dt>End date</dt><dd><%= date(lease.end_date) %></dd>
-      <dt>Rent</dt><dd><%= money(lease.rent_amount) %> / <%= lease.rent_frequency === 'monthly' ? 'month' : 'year' %></dd>
-      <dt>Deposit</dt><dd><%= money(lease.deposit) %></dd>
-      <dt>Created</dt><dd><%= date(lease.created_at) %></dd>
-    </dl>
+<%# views/landlord/lease.ejs — one lease: terms, tenant, invoices; generate invoice / end lease %>
+<%- include('../partials/header', { crumbs: [['Leases', '/landlord/leases'], [lease.tenant_name]] }) %>
+<%- include('../partials/page-header', {
+  eyebrow: lease.property_name + ' · ' + lease.unit_number,
+  heading: lease.tenant_name,
+  status: lease.status,
+  description: `${money(lease.rent_amount)} per ${lease.rent_frequency === 'monthly' ? 'month' : 'year'}, ${date(lease.start_date)} to ${date(lease.end_date)}.`,
+  actions: lease.status === 'active' ? [
+    { label: 'End lease', icon: 'log-out', post: '/landlord/leases/' + lease.id + '/end', confirm: { question: 'End this lease?', detail: lease.property_name + ' · ' + lease.unit_number + ' becomes vacant. Unpaid invoices stay on record.', confirmLabel: 'End lease' } },
+    { label: 'Generate invoice', href: '/landlord/invoices/new?lease_id=' + lease.id, variant: 'primary', icon: 'file-plus' },
+  ] : [],
+}) %>
+
+<div class="grid grid-2">
+  <section class="panel" aria-labelledby="terms-title">
+    <div class="panel-head"><h2 id="terms-title">Lease terms</h2></div>
+    <div class="panel-body">
+      <dl class="dl">
+        <dt>Unit</dt><dd><%= lease.property_name %> · <%= lease.unit_number %></dd>
+        <dt>Address</dt><dd><%= lease.address %>, <%= lease.city %></dd>
+        <dt>Rent</dt><dd class="num"><%= money(lease.rent_amount) %> per <%= lease.rent_frequency === 'monthly' ? 'month' : 'year' %></dd>
+        <dt>Caution deposit</dt><dd class="num"><%= money(lease.deposit) %></dd>
+        <dt>Start date</dt><dd class="num"><%= date(lease.start_date) %></dd>
+        <dt>End date</dt><dd class="num"><%= date(lease.end_date) %></dd>
+        <dt>Created</dt><dd class="num"><%= date(lease.created_at) %></dd>
+      </dl>
+    </div>
   </section>
-  <section class="card">
-    <h2>Tenant</h2>
-    <dl class="details">
-      <dt>Name</dt><dd><%= lease.tenant_name %></dd>
-      <dt>Email</dt><dd><%= lease.tenant_email %></dd>
-      <dt>Phone</dt><dd><%= lease.tenant_phone || '-' %></dd>
-      <dt>Address</dt><dd><%= lease.address %>, <%= lease.city %></dd>
-    </dl>
+  <section class="panel" aria-labelledby="tenant-title">
+    <div class="panel-head"><h2 id="tenant-title">Tenant</h2></div>
+    <div class="panel-body">
+      <ul class="contact-list">
+        <li><%- include('../partials/icon', { name: 'circle-user-round' }) %><span class="strong"><%= lease.tenant_name %></span></li>
+        <li><%- include('../partials/icon', { name: 'mail' }) %><a href="mailto:<%= lease.tenant_email %>"><%= lease.tenant_email %></a></li>
+        <li><%- include('../partials/icon', { name: 'phone' }) %><% if (lease.tenant_phone) { %><a class="num" href="tel:<%= lease.tenant_phone %>"><%= lease.tenant_phone %></a><% } else { %><span class="muted">No phone number</span><% } %></li>
+      </ul>
+    </div>
   </section>
 </div>
-<section class="card">
-  <h2>Invoices for this lease</h2>
-  <%- include('../partials/invoice-table', { invoices, base: '/landlord', showTenant: false }) %>
+
+<section class="panel" aria-labelledby="invoices-title">
+  <div class="panel-head"><div><h2 id="invoices-title">Invoices</h2><p>Everything billed on this lease</p></div></div>
+  <%- include('../partials/invoice-table', { invoices, base: '/landlord', showTenant: false, empty: { icon: 'receipt-text', text: 'No invoices on this lease yet.' } }) %>
 </section>
 <%- include('../partials/footer') %>

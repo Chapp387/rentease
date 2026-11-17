@@ -1,30 +1,37 @@
 <%#
-  views/partials/payment-table.ejs — table of payments with receipt links.
-  Expects: payments, base, showTenant (true/false)
+  views/partials/payment-table.ejs — payments with a link to each printable receipt.
+  Params: payments, base, showTenant (true/false), empty (optional empty-state object)
 %>
 <% if (!payments.length) { %>
-  <p class="empty">No payments recorded yet.</p>
+  <%- include('empty', { e: typeof empty !== 'undefined' && empty ? empty : { icon: 'wallet', text: 'No payments recorded yet.' } }) %>
 <% } else { %>
   <div class="table-wrap">
-    <table>
+    <table class="table table--stack">
       <thead>
         <tr>
-          <th>Receipt</th><th>Date</th><th>Invoice</th>
-          <% if (showTenant) { %><th>Tenant</th><% } %>
-          <th>Method</th><th>Reference</th><th class="num">Amount</th><th></th>
+          <th scope="col">Receipt</th>
+          <th scope="col">Paid on</th>
+          <% if (showTenant) { %><th scope="col">Tenant</th><% } %>
+          <th scope="col">Invoice</th>
+          <th scope="col">Method</th>
+          <th scope="col" class="num">Amount</th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
         </tr>
       </thead>
       <tbody>
         <% payments.forEach((p) => { %>
           <tr>
-            <td><%= p.receipt_number %></td>
-            <td><%= date(p.paid_on) %></td>
-            <td><a href="<%= base %>/invoices/<%= p.invoice_id %>"><%= p.invoice_number %></a></td>
-            <% if (showTenant) { %><td><%= p.tenant_name %></td><% } %>
-            <td><%= p.method === 'pos' ? 'POS' : cap(p.method) %></td>
-            <td><%= p.reference || '-' %></td>
-            <td class="num"><%= money(p.amount) %></td>
-            <td><a class="btn btn-small" href="<%= base %>/payments/<%= p.id %>/receipt">Receipt</a></td>
+            <td><span class="id"><%= p.receipt_number %></span><% if (p.reference) { %><span class="cell-sub">Ref. <%= p.reference %></span><% } %></td>
+            <td data-label="Paid on" class="num"><%= date(p.paid_on) %></td>
+            <% if (showTenant) { %><td data-label="Tenant"><%= p.tenant_name %><span class="cell-sub"><%= p.property_name %> · <%= p.unit_number %></span></td><% } %>
+            <td data-label="Invoice"><a class="num" href="<%= base %>/invoices/<%= p.invoice_id %>"><%= p.invoice_number %></a></td>
+            <td data-label="Method"><%= p.method === 'pos' ? 'POS' : p.method === 'transfer' ? 'Bank transfer' : cap(p.method) %></td>
+            <td data-label="Amount" class="num strong"><%= money(p.amount) %></td>
+            <td class="end">
+              <div class="row-actions">
+                <a class="btn btn-ghost btn-sm" href="<%= base %>/payments/<%= p.id %>/receipt"><%- include('icon', { name: 'receipt-text', size: 16 }) %>Receipt</a>
+              </div>
+            </td>
           </tr>
         <% }) %>
       </tbody>

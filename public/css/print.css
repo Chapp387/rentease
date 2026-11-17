@@ -1,0 +1,34 @@
+/* =================================================================
+   Print: invoices and receipts print as clean A4 documents.
+   Everything that belongs to the app (sidebar, top bar, buttons,
+   forms, flash messages) is hidden.
+   ================================================================= */
+@page { size: A4; margin: 14mm 14mm 16mm; }
+
+@media print {
+  html, body { background: #fff !important; }
+  body { font-size: 10.5pt; line-height: 1.45; color: #000; }
+
+  .sidebar, .scrim, .topbar, .skip-link, .app-footer, .flash, .no-print, .page-header .page-actions,
+  .doc-aside, .confirm, .btn, form { display: none !important; }
+
+  .shell, .main-col { display: block; }
+  .content { max-width: none; padding: 0; gap: 0; }
+  .doc-layout { display: block; }
+
+  .doc { padding: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+  .doc::before { display: none; }
+  .doc-head { padding-bottom: 6mm; border-bottom: 2pt solid var(--brand-800); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc-meta { margin-top: 6mm; }
+  .doc-meta, .doc-parties, .doc-lines, .doc-totals, .doc-summary, .doc-amount, .doc-section, .doc-foot { break-inside: avoid; }
+  .doc-amount { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc-lines tr { break-inside: avoid; }
+  .logo-mark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  a { color: inherit; text-decoration: none; }
+  .table th { position: static; }
+  .badge { border: 1px solid currentColor; background: none !important; }
+
+  /* Other pages printed by accident still come out readable. */
+  .panel, .stats { box-shadow: none; border: 1px solid #ccc; }
+}

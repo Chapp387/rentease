@@ -1,0 +1,3 @@
+<%# views/partials/meter.ejs — a thin progress bar. Param: pct (0-100). Drawn in SVG so no inline styles are needed. %>
+<% const p = Math.max(0, Math.min(100, Number(pct) || 0)); %>
+<svg class="meter" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="100" height="4" rx="2" class="meter-track"/><% if (p > 0) { %><rect width="<%= p %>" height="4" rx="2" class="meter-fill"/><% } %></svg>

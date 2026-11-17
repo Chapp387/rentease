@@ -8,7 +8,7 @@ import { Router } from 'express';
 import db, { today } from '../db.js';
 import { requireRole } from '../middleware.js';
 import * as q from '../queries.js';
-import { clean, oneOf, notFound, PRIORITIES } from '../validation.js';
+import { clean, oneOf, notFound, PRIORITIES, fieldError } from '../validation.js';
 
 const router = Router();
 router.use(requireRole('tenant')); // every route below is tenant-only
@@ -88,11 +88,11 @@ router.post('/maintenance', (req, res) => {
   const values = { title: clean(req.body.title), description: clean(req.body.description), priority: clean(req.body.priority) };
   const errors = [];
   if (!lease) errors.push('You need an active lease to submit a maintenance request.');
-  if (values.title.length < 3) errors.push('Please enter a short title (at least 3 characters).');
-  if (values.title.length > 120) errors.push('Title is too long (maximum 120 characters).');
-  if (values.description.length < 10) errors.push('Please describe the problem (at least 10 characters).');
-  if (values.description.length > 2000) errors.push('Description is too long (maximum 2000 characters).');
-  if (!oneOf(values.priority, PRIORITIES)) errors.push('Please choose a priority.');
+  if (values.title.length < 3) errors.push(fieldError('title', 'Please enter a short title (at least 3 characters).'));
+  if (values.title.length > 120) errors.push(fieldError('title', 'Title is too long (maximum 120 characters).'));
+  if (values.description.length < 10) errors.push(fieldError('description', 'Please describe the problem (at least 10 characters).'));
+  if (values.description.length > 2000) errors.push(fieldError('description', 'Description is too long (maximum 2000 characters).'));
+  if (!oneOf(values.priority, PRIORITIES)) errors.push(fieldError('priority', 'Please choose a priority.'));
   if (errors.length) return renderMaintenance(req, res, errors, values);
 
   // The unit comes from the tenant's own lease, never from the form.

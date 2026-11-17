@@ -1,0 +1,15 @@
+<%#
+  views/partials/toolbar.ejs — filter tabs on top of a list, plus the result count.
+  Param t: { url, options: [value, ...] or [[value, label], ...], current, param ('status' by default),
+             count, noun: ['invoice', 'invoices'], allLabel }
+%>
+<% const param = t.param || 'status'; const opts = t.options.map((o) => (Array.isArray(o) ? o : [o, cap(o)])); %>
+<div class="toolbar">
+  <nav class="segmented" aria-label="Filter">
+    <a href="<%= t.url %>"<% if (!t.current) { %> aria-current="page"<% } %>><%= t.allLabel || 'All' %></a>
+    <% opts.forEach(([v, l]) => { %>
+      <a href="<%= t.url %>?<%= param %>=<%= v %>"<% if (t.current === v) { %> aria-current="page"<% } %>><%= l %></a>
+    <% }) %>
+  </nav>
+  <span class="toolbar-count num"><%= plural(t.count, t.noun[0], t.noun[1]) %><%= t.current ? ' · ' + (opts.find((o) => o[0] === t.current) || [, ''])[1].toLowerCase() : '' %></span>
+</div>

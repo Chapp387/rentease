@@ -1,0 +1,41 @@
+<%#
+  views/partials/bar-chart.ejs — server-rendered bar chart (no chart library).
+  Param chart: [{ key, label, year, value, current }, ...] (12 months, oldest first)
+  Bars are drawn in an inline SVG; labels are HTML so they stay sharp at any width.
+  A visually hidden table repeats the data for screen readers.
+%>
+<%
+  const max = Math.max(...chart.map((m) => m.value), 0);
+  // Round the axis up to a "nice" number: 1, 2 or 5 x a power of ten.
+  const nice = (v) => { if (v <= 0) return 100000; const p = 10 ** Math.floor(Math.log10(v)); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= v); };
+  const top = nice(max);
+  const short = (v) => v >= 1e6 ? '₦' + (v / 1e6).toLocaleString('en-NG', { maximumFractionDigits: 1 }) + 'm' : v >= 1e3 ? '₦' + Math.round(v / 1e3) + 'k' : '₦' + v;
+  const n = chart.length;
+  const slot = 100 / n;
+%>
+<% if (max === 0) { %>
+  <%- include('empty', { e: { icon: 'chart-column', text: 'No rent collected in the last 12 months. Payments you record will show here, month by month.' } }) %>
+<% } else { %>
+<figure class="chart" aria-labelledby="chart-caption">
+  <figcaption id="chart-caption" class="sr-only">Rent collected per month, last 12 months</figcaption>
+  <div class="chart-axis" aria-hidden="true"><span><%= short(top) %></span><span><%= short(top / 2) %></span><span>₦0</span></div>
+  <div class="chart-plot" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+      <line class="chart-grid" x1="0" y1="0.5" x2="100" y2="0.5" vector-effect="non-scaling-stroke"/>
+      <line class="chart-grid" x1="0" y1="50" x2="100" y2="50" vector-effect="non-scaling-stroke"/>
+      <line class="chart-grid" x1="0" y1="99.5" x2="100" y2="99.5" vector-effect="non-scaling-stroke"/>
+      <% chart.forEach((m, i) => { const h = top ? (m.value / top) * 100 : 0; if (h > 0) { %>
+        <rect class="chart-bar<%= m.current ? ' chart-bar--current' : '' %>" x="<%= (i * slot + slot * 0.22).toFixed(2) %>" y="<%= (100 - h).toFixed(2) %>" width="<%= (slot * 0.56).toFixed(2) %>" height="<%= h.toFixed(2) %>"><title><%= m.label %> <%= m.year %>: <%= money(m.value) %></title></rect>
+      <% } }) %>
+    </svg>
+  </div>
+  <div class="chart-labels" aria-hidden="true">
+    <% chart.forEach((m) => { %><span class="<%= m.current ? 'is-current' : '' %>"><%= m.label %></span><% }) %>
+  </div>
+  <table class="sr-only">
+    <caption>Rent collected per month</caption>
+    <thead><tr><th scope="col">Month</th><th scope="col">Collected</th></tr></thead>
+    <tbody><% chart.forEach((m) => { %><tr><td><%= m.label %> <%= m.year %></td><td><%= money(m.value) %></td></tr><% }) %></tbody>
+  </table>
+</figure>
+<% } %>

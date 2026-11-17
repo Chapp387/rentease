@@ -1,40 +1,30 @@
-<%# views/landlord/invoice-form.ejs — generate an invoice for an active lease %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div>
-    <a class="back" href="/landlord/invoices">&larr; Invoices</a>
-    <h1>Generate invoice</h1>
-    <p class="muted">Tip: open a lease and click "Generate invoice" to pre-fill the next period.</p>
-  </div>
-</div>
-<section class="card form-card">
-  <%- include('../partials/errors') %>
+<%# views/landlord/invoice-form.ejs — bill an active lease for another period %>
+<%- include('../partials/header', { crumbs: [['Invoices', '/landlord/invoices'], ['Generate invoice']] }) %>
+<%- include('../partials/page-header', { heading: 'Generate invoice', description: 'Bill a tenant for the next rent period. Opening this from a lease fills in the next period for you.' }) %>
+<%- include('../partials/errors') %>
+<section class="panel">
   <% if (!leases.length) { %>
-    <p class="empty">You have no active leases. <a href="/landlord/leases/new">Create a lease</a> first.</p>
+    <%- include('../partials/empty', { e: { icon: 'file-text', text: 'You have no active leases to bill.', action: { label: 'New lease', href: '/landlord/leases/new', icon: 'file-plus' } } }) %>
   <% } else { %>
-  <form method="post" action="/landlord/invoices" class="form">
-    <label>Active lease
-      <select name="lease_id" required>
-        <option value="">-- choose a lease --</option>
-        <% leases.forEach((l) => { %>
-          <option value="<%= l.id %>" <%= String(values.lease_id) === String(l.id) ? 'selected' : '' %>>
-            <%= l.tenant_name %> - <%= l.property_name %> <%= l.unit_number %> (<%= money(l.rent_amount) %>/<%= l.rent_frequency === 'monthly' ? 'month' : 'year' %>)
-          </option>
-        <% }) %>
-      </select>
-    </label>
-    <div class="form-row">
-      <label>Amount (₦)
-        <input type="number" name="amount" value="<%= values.amount || '' %>" min="1" step="0.01" required>
-      </label>
-      <label>Due date
-        <input type="date" name="due_date" value="<%= values.due_date || '' %>" required>
-      </label>
+  <form method="post" action="/landlord/invoices" novalidate>
+    <div class="form-section">
+      <div class="form-section-intro"><h2>Lease</h2><p>Only active leases can be billed.</p></div>
+      <div class="form-fields">
+        <%- include('../partials/field', { f: { name: 'lease_id', label: 'Active lease', type: 'select', value: values.lease_id, required: true, width: 'lg', placeholderOption: 'Choose a lease', options: leases.map((l) => [l.id, `${l.tenant_name} - ${l.property_name} ${l.unit_number} (${money(l.rent_amount)}/${l.rent_frequency === 'monthly' ? 'month' : 'year'})`]) } }) %>
+      </div>
     </div>
-    <label>Period label
-      <input type="text" name="period_label" value="<%= values.period_label || '' %>" required maxlength="60" placeholder="e.g. 2027 Annual Rent">
-    </label>
+    <div class="form-section">
+      <div class="form-section-intro"><h2>Invoice</h2><p>The invoice number (INV-YYYY-NNNN) is assigned when you save.</p></div>
+      <div class="form-fields">
+        <%- include('../partials/field', { f: { name: 'period_label', label: 'Period', value: values.period_label, required: true, maxlength: 60, width: 'md', placeholder: 'e.g. 2027 Annual Rent', help: 'Shown on the invoice and receipt.' } }) %>
+        <div class="form-row">
+          <%- include('../partials/field', { f: { name: 'amount', label: 'Amount', type: 'number', prefix: '₦', value: values.amount, required: true, min: 1, step: '0.01', width: 'sm', inputmode: 'decimal' } }) %>
+          <%- include('../partials/field', { f: { name: 'due_date', label: 'Due date', type: 'date', value: values.due_date, required: true, width: 'sm' } }) %>
+        </div>
+      </div>
+    </div>
     <div class="form-actions">
+      <a class="btn btn-ghost" href="/landlord/invoices">Cancel</a>
       <button type="submit" class="btn btn-primary">Generate invoice</button>
     </div>
   </form>

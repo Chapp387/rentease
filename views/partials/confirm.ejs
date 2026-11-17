@@ -1,0 +1,18 @@
+<%#
+  views/partials/confirm.ejs — confirm-before-delete (or end) without JavaScript.
+  The first click opens the disclosure; the real POST button is inside it.
+  Param c: { label, icon, action, question, detail, confirmLabel, size, fields }
+%>
+<details class="confirm">
+  <summary class="btn btn-danger-ghost<%= c.size === 'sm' ? ' btn-sm' : '' %>">
+    <%- include('icon', { name: c.icon || 'trash-2', size: c.size === 'sm' ? 16 : 18 }) %><%= c.label %>
+  </summary>
+  <div class="confirm-panel" role="group" aria-label="<%= c.question %>">
+    <strong><%= c.question %></strong>
+    <% if (c.detail) { %><p><%= c.detail %></p><% } %>
+    <form method="post" action="<%= c.action %>">
+      <% Object.entries(c.fields || {}).forEach(([k, v]) => { %><input type="hidden" name="<%= k %>" value="<%= v %>"><% }) %>
+      <button type="submit" class="btn btn-danger btn-sm"><%= c.confirmLabel || c.label %></button>
+    </form>
+  </div>
+</details>

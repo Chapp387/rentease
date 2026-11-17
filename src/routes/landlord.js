@@ -18,6 +18,7 @@ import * as q from '../queries.js';
 import {
   clean, isEmail, isDate, toNumber, toInt, oneOf, notFound,
   PROPERTY_TYPES, UNIT_STATUSES, RENT_FREQUENCIES, PAYMENT_METHODS, MAINTENANCE_STATUSES, INVOICE_STATUSES,
+  fieldError,
 } from '../validation.js';
 
 const router = Router();
@@ -69,6 +70,7 @@ router.get('/', (req, res) => {
     overdueInvoices: q.listInvoices({ landlordId: me, status: 'overdue' }),
     expiring,
     openRequests,
+    chart: q.monthlyCollected({ landlordId: me }), // rent collected per month (bar chart)
   });
 });
 
@@ -91,10 +93,10 @@ function validateProperty(body) {
     description: clean(body.description),
   };
   const errors = [];
-  if (!values.name) errors.push('Property name is required.');
-  if (!values.address) errors.push('Address is required.');
-  if (!values.city) errors.push('City is required.');
-  if (!oneOf(values.type, PROPERTY_TYPES)) errors.push('Please choose a property type.');
+  if (!values.name) errors.push(fieldError('name', 'Property name is required.'));
+  if (!values.address) errors.push(fieldError('address', 'Address is required.'));
+  if (!values.city) errors.push(fieldError('city', 'City is required.'));
+  if (!oneOf(values.type, PROPERTY_TYPES)) errors.push(fieldError('type', 'Please choose a property type.'));
   return { values, errors };
 }
 
@@ -161,11 +163,11 @@ function validateUnit(body) {
     status: clean(body.status) || 'vacant',
   };
   const errors = [];
-  if (!values.unit_number) errors.push('Unit number/name is required.');
-  if (!(values.bedrooms >= 0)) errors.push('Bedrooms must be a whole number (0 or more).');
-  if (!(values.bathrooms >= 0)) errors.push('Bathrooms must be a whole number (0 or more).');
-  if (!(values.rent_amount > 0)) errors.push('Rent amount must be a number greater than 0.');
-  if (!oneOf(values.status, UNIT_STATUSES)) errors.push('Please choose a valid status.');
+  if (!values.unit_number) errors.push(fieldError('unit_number', 'Unit number/name is required.'));
+  if (!(values.bedrooms >= 0)) errors.push(fieldError('bedrooms', 'Bedrooms must be a whole number (0 or more).'));
+  if (!(values.bathrooms >= 0)) errors.push(fieldError('bathrooms', 'Bathrooms must be a whole number (0 or more).'));
+  if (!(values.rent_amount > 0)) errors.push(fieldError('rent_amount', 'Rent amount must be a number greater than 0.'));
+  if (!oneOf(values.status, UNIT_STATUSES)) errors.push(fieldError('status', 'Please choose a valid status.'));
   return { values, errors };
 }
 
@@ -188,8 +190,8 @@ router.post('/properties/:id/units', (req, res) => {
   if (!property) return notFound(res);
   const { values, errors } = validateUnit(req.body);
   // A new unit has no lease yet, so it cannot start as "occupied".
-  if (values.status === 'occupied') errors.push('A new unit cannot be occupied. Create a lease to occupy it.');
-  if (values.unit_number && duplicateUnit(property.id, values.unit_number)) errors.push('This unit number already exists in this property.');
+  if (values.status === 'occupied') errors.push(fieldError('status', 'A new unit cannot be occupied. Create a lease to occupy it.'));
+  if (values.unit_number && duplicateUnit(property.id, values.unit_number)) errors.push(fieldError('unit_number', 'This unit number already exists in this property.'));
   if (errors.length) {
     return res.status(400).render('landlord/unit-form', { title: 'Add unit', errors, property, unit: null, values });
   }
@@ -214,9 +216,9 @@ router.post('/units/:id', (req, res) => {
 
   // The "occupied" status is controlled by leases.
   const leased = q.unitHasActiveLease(unit.id);
-  if (leased && values.status !== 'occupied') errors.push('This unit has an active lease. End the lease to change its status.');
-  if (!leased && values.status === 'occupied') errors.push('Create a lease to mark this unit as occupied.');
-  if (values.unit_number && duplicateUnit(property.id, values.unit_number, unit.id)) errors.push('This unit number already exists in this property.');
+  if (leased && values.status !== 'occupied') errors.push(fieldError('status', 'This unit has an active lease. End the lease to change its status.'));
+  if (!leased && values.status === 'occupied') errors.push(fieldError('status', 'Create a lease to mark this unit as occupied.'));
+  if (values.unit_number && duplicateUnit(property.id, values.unit_number, unit.id)) errors.push(fieldError('unit_number', 'This unit number already exists in this property.'));
   if (errors.length) {
     return res.status(400).render('landlord/unit-form', { title: 'Edit unit', errors, property, unit, values });
   }
@@ -284,11 +286,11 @@ router.post('/tenants', (req, res) => {
   const values = { name: clean(req.body.name), email: clean(req.body.email).toLowerCase(), phone: clean(req.body.phone) };
   const password = req.body.password || '';
   const errors = [];
-  if (values.name.length < 2) errors.push("Tenant's full name is required.");
-  if (!isEmail(values.email)) errors.push('A valid email address is required.');
-  if (password.length < 6) errors.push('Password must be at least 6 characters.');
+  if (values.name.length < 2) errors.push(fieldError('name', "Tenant's full name is required."));
+  if (!isEmail(values.email)) errors.push(fieldError('email', 'A valid email address is required.'));
+  if (password.length < 6) errors.push(fieldError('password', 'Password must be at least 6 characters.'));
   if (isEmail(values.email) && db.prepare('SELECT 1 FROM users WHERE email = ?').get(values.email)) {
-    errors.push('An account with this email already exists.');
+    errors.push(fieldError('email', 'An account with this email already exists.'));
   }
   if (errors.length) {
     return res.status(400).render('landlord/tenant-form', { title: 'New tenant account', errors, values });
@@ -345,26 +347,26 @@ router.post('/leases', (req, res) => {
   const errors = [];
 
   const unit = ownedUnit(req, values.unit_id);
-  if (!unit) errors.push('Please choose one of your units.');
-  else if (unit.status !== 'vacant' || q.unitHasActiveLease(unit.id)) errors.push('Leases can only be created on vacant units.');
+  if (!unit) errors.push(fieldError('unit_id', 'Please choose one of your units.'));
+  else if (unit.status !== 'vacant' || q.unitHasActiveLease(unit.id)) errors.push(fieldError('unit_id', 'Leases can only be created on vacant units.'));
 
   const tenant = db.prepare("SELECT * FROM users WHERE id = ? AND role = 'tenant'").get(values.tenant_id);
-  if (!tenant) errors.push('Please choose a tenant.');
+  if (!tenant) errors.push(fieldError('tenant_id', 'Please choose a tenant.'));
   else if (db.prepare("SELECT 1 FROM leases WHERE tenant_id = ? AND status = 'active'").get(tenant.id)) {
-    errors.push(`${tenant.name} already has an active lease.`);
+    errors.push(fieldError('tenant_id', `${tenant.name} already has an active lease.`));
   }
 
-  if (!isDate(values.start_date)) errors.push('Start date is required.');
-  if (!isDate(values.end_date)) errors.push('End date is required.');
+  if (!isDate(values.start_date)) errors.push(fieldError('start_date', 'Start date is required.'));
+  if (!isDate(values.end_date)) errors.push(fieldError('end_date', 'End date is required.'));
   if (isDate(values.start_date) && isDate(values.end_date) && values.end_date <= values.start_date) {
-    errors.push('End date must be after the start date.');
+    errors.push(fieldError('end_date', 'End date must be after the start date.'));
   }
   // Rent defaults to the unit's rent when left blank.
   const rent = values.rent_amount === '' && unit ? unit.rent_amount : toNumber(values.rent_amount);
   const deposit = values.deposit === '' ? 0 : toNumber(values.deposit);
-  if (!(rent > 0)) errors.push('Rent amount must be greater than 0.');
-  if (!(deposit >= 0)) errors.push('Deposit must be 0 or more.');
-  if (!oneOf(values.rent_frequency, RENT_FREQUENCIES)) errors.push('Please choose a rent frequency.');
+  if (!(rent > 0)) errors.push(fieldError('rent_amount', 'Rent amount must be greater than 0.'));
+  if (!(deposit >= 0)) errors.push(fieldError('deposit', 'Deposit must be 0 or more.'));
+  if (!oneOf(values.rent_frequency, RENT_FREQUENCIES)) errors.push(fieldError('rent_frequency', 'Please choose a rent frequency.'));
 
   if (errors.length) {
     return res.status(400).render('landlord/lease-form', { title: 'New lease', errors, values, ...leaseFormData(req) });
@@ -439,10 +441,10 @@ router.post('/invoices', (req, res) => {
   };
   const errors = [];
   const lease = ownedLease(req, values.lease_id);
-  if (!lease || lease.status !== 'active') errors.push('Please choose one of your active leases.');
-  if (!(values.amount > 0)) errors.push('Amount must be greater than 0.');
-  if (!isDate(values.due_date)) errors.push('Due date is required.');
-  if (!values.period_label) errors.push('Period label is required (e.g. "2026 Annual Rent").');
+  if (!lease || lease.status !== 'active') errors.push(fieldError('lease_id', 'Please choose one of your active leases.'));
+  if (!(values.amount > 0)) errors.push(fieldError('amount', 'Amount must be greater than 0.'));
+  if (!isDate(values.due_date)) errors.push(fieldError('due_date', 'Due date is required.'));
+  if (!values.period_label) errors.push(fieldError('period_label', 'Period label is required (e.g. "2026 Annual Rent").'));
   if (errors.length) {
     const leases = q.listLeases({ landlordId: req.user.id, status: 'active' });
     return res.status(400).render('landlord/invoice-form', { title: 'Generate invoice', errors, leases, values });
@@ -486,12 +488,12 @@ router.post('/invoices/:id/payments', (req, res) => {
   };
   const errors = [];
   if (invoice.balance <= 0) errors.push('This invoice is already fully paid.');
-  if (!(values.amount > 0)) errors.push('Amount must be greater than 0.');
+  if (!(values.amount > 0)) errors.push(fieldError('amount', 'Amount must be greater than 0.'));
   // Small tolerance (half a kobo) for decimal rounding.
-  else if (values.amount > invoice.balance + 0.005) errors.push(`Amount cannot be more than the balance of ${res.app.locals.money(invoice.balance)}.`);
-  if (!oneOf(values.method, PAYMENT_METHODS)) errors.push('Please choose a payment method.');
-  if (!isDate(values.paid_on)) errors.push('Payment date is required.');
-  else if (values.paid_on > today()) errors.push('Payment date cannot be in the future.');
+  else if (values.amount > invoice.balance + 0.005) errors.push(fieldError('amount', `Amount cannot be more than the balance of ${res.app.locals.money(invoice.balance)}.`));
+  if (!oneOf(values.method, PAYMENT_METHODS)) errors.push(fieldError('method', 'Please choose a payment method.'));
+  if (!isDate(values.paid_on)) errors.push(fieldError('paid_on', 'Payment date is required.'));
+  else if (values.paid_on > today()) errors.push(fieldError('paid_on', 'Payment date cannot be in the future.'));
   if (errors.length) return renderInvoice(res, invoice, errors, values);
 
   const paymentId = createPayment(invoice.id, values.amount, values.method, values.reference, values.paid_on, req.user.id);

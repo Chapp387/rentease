@@ -1,7 +1,11 @@
 <%# views/partials/footer.ejs — closes the layout opened in header.ejs %>
-    <footer class="footer no-print">
-      &copy; <%= new Date().getFullYear() %> RentEase &middot; Property Rental Management System
-    </footer>
-  </main>
+<% if (locals.currentUser) { %>
+    </main>
+    <footer class="app-footer no-print">RentEase · Property rental management · © <%= new Date().getFullYear() %></footer>
+  </div>
+</div>
+<% } else { %>
+</main>
+<% } %>
 </body>
 </html>

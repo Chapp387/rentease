@@ -1,25 +1,27 @@
-<%# views/landlord/tenants.ejs — tenants on my leases %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div><h1>My tenants</h1><p class="muted">Tenants who have (or had) a lease in your properties.</p></div>
-  <a class="btn btn-primary" href="/landlord/tenants/new">+ New tenant account</a>
-</div>
-<section class="card">
+<%# views/landlord/tenants.ejs — tenants who have (or had) a lease in my properties %>
+<%- include('../partials/header', { crumbs: [['Tenants']] }) %>
+<%- include('../partials/page-header', {
+  heading: 'Tenants',
+  description: 'People who rent, or used to rent, from you. To let a unit to someone new, create their account first.',
+  actions: [{ label: 'Add tenant', href: '/landlord/tenants/new', variant: 'primary', icon: 'user-plus' }],
+}) %>
+<section class="panel">
   <% if (!tenants.length) { %>
-    <p class="empty">No tenants yet. Create a tenant account, then create a lease.</p>
+    <%- include('../partials/empty', { e: { icon: 'users', text: 'No tenants yet. Add a tenant account, then create a lease to let them a unit.', action: { label: 'Add tenant', href: '/landlord/tenants/new', icon: 'user-plus' } } }) %>
   <% } else { %>
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Current unit</th><th class="num">Leases</th><th>Status</th></tr></thead>
+      <table class="table table--stack">
+        <thead>
+          <tr><th scope="col">Tenant</th><th scope="col">Phone</th><th scope="col">Current unit</th><th scope="col" class="num">Leases</th><th scope="col">Status</th></tr>
+        </thead>
         <tbody>
           <% tenants.forEach((t) => { %>
             <tr>
-              <td><%= t.name %></td>
-              <td><%= t.email %></td>
-              <td><%= t.phone || '-' %></td>
-              <td><%= t.current_unit || '-' %></td>
-              <td class="num"><%= t.lease_count %></td>
-              <td><span class="badge badge-<%= t.active_count ? 'active' : 'ended' %>"><%= t.active_count ? 'Active' : 'Past tenant' %></span></td>
+              <td><span class="strong"><%= t.name %></span><span class="cell-sub"><a href="mailto:<%= t.email %>"><%= t.email %></a></span></td>
+              <td data-label="Phone" class="num"><%= t.phone || '—' %></td>
+              <td data-label="Current unit"><%= t.current_unit || '—' %></td>
+              <td data-label="Leases" class="num"><%= t.lease_count %></td>
+              <td data-label="Status"><%- include('../partials/badge', { status: t.active_count ? 'active' : 'ended', label: t.active_count ? 'Current tenant' : 'Past tenant' }) %></td>
             </tr>
           <% }) %>
         </tbody>

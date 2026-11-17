@@ -1,0 +1,5 @@
+<%#
+  views/partials/badge.ejs — a status label: tone colour + dot shape + the word.
+  Params: status (e.g. 'overdue'), label (optional text, defaults to the status), size ('lg', optional)
+  Classes: badge-<status> (hook for that status) + badge--<tone> (the look, see docs/DESIGN.md).
+%><span class="badge<%= typeof size !== 'undefined' && size === 'lg' ? ' badge-lg' : '' %> badge-<%= status %> badge--<%= tone(status) %>"><span class="badge-dot" aria-hidden="true"></span><%= typeof label !== 'undefined' && label ? label : cap(status) %></span>

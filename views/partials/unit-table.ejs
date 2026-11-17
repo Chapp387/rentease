@@ -1,44 +1,44 @@
 <%#
   views/partials/unit-table.ejs — units of a property.
-  Expects: units, editable (true on the landlord's property page: shows action buttons)
+  Params: units, editable (true on the landlord's property page: shows row actions)
 %>
 <% if (!units.length) { %>
-  <p class="empty">No units yet.</p>
+  <%- include('empty', { e: { icon: 'door-open', text: editable ? 'No units yet. Add the flats, rooms or shops in this property so you can let them.' : 'This property has no units yet.', action: editable ? { label: 'Add unit', href: '/landlord/properties/' + locals.property.id + '/units/new', icon: 'plus' } : null } }) %>
 <% } else { %>
   <div class="table-wrap">
-    <table>
+    <table class="table table--stack">
       <thead>
-        <tr><th>Unit</th><th>Bedrooms</th><th>Bathrooms</th><th class="num">Rent</th><th>Status</th><th>Current tenant</th><% if (editable) { %><th></th><% } %></tr>
+        <tr>
+          <th scope="col">Unit</th>
+          <th scope="col">Rooms</th>
+          <th scope="col" class="num">Rent</th>
+          <th scope="col">Status</th>
+          <th scope="col">Current tenant</th>
+          <% if (editable) { %><th scope="col"><span class="sr-only">Actions</span></th><% } %>
+        </tr>
       </thead>
       <tbody>
         <% units.forEach((u) => { %>
           <tr>
             <td><strong><%= u.unit_number %></strong></td>
-            <td><%= u.bedrooms %></td>
-            <td><%= u.bathrooms %></td>
-            <td class="num"><%= money(u.rent_amount) %></td>
-            <td><span class="badge badge-<%= u.status %>"><%= cap(u.status) %></span></td>
-            <td><%= u.tenant_name || '-' %></td>
+            <td data-label="Rooms"><span class="facts"><span><%- include('icon', { name: 'bed-double', size: 16 }) %><%= plural(u.bedrooms, 'bed') %></span><span><%- include('icon', { name: 'bath', size: 16 }) %><%= plural(u.bathrooms, 'bath') %></span></span></td>
+            <td data-label="Rent" class="num"><%= money(u.rent_amount) %></td>
+            <td data-label="Status"><%- include('badge', { status: u.status }) %></td>
+            <td data-label="Tenant"><%= u.tenant_name || '—' %></td>
             <% if (editable) { %>
-              <td class="actions">
-                <% if (u.status === 'vacant') { %>
-                  <a class="btn btn-small btn-primary" href="/landlord/leases/new?unit_id=<%= u.id %>">Lease</a>
-                  <form method="post" action="/landlord/units/<%= u.id %>/status" class="inline">
-                    <input type="hidden" name="status" value="maintenance">
-                    <button type="submit" class="btn btn-small">Set maintenance</button>
-                  </form>
-                <% } else if (u.status === 'maintenance') { %>
-                  <form method="post" action="/landlord/units/<%= u.id %>/status" class="inline">
-                    <input type="hidden" name="status" value="vacant">
-                    <button type="submit" class="btn btn-small">Set vacant</button>
-                  </form>
-                <% } %>
-                <a class="btn btn-small" href="/landlord/units/<%= u.id %>/edit">Edit</a>
-                <% if (u.status !== 'occupied') { %>
-                  <form method="post" action="/landlord/units/<%= u.id %>/delete" class="inline">
-                    <button type="submit" class="btn btn-small btn-danger">Delete</button>
-                  </form>
-                <% } %>
+              <td class="end">
+                <div class="row-actions">
+                  <% if (u.status === 'vacant') { %>
+                    <%- include('action', { a: { label: 'Create lease', href: '/landlord/leases/new?unit_id=' + u.id, variant: 'secondary', size: 'sm', icon: 'file-plus' } }) %>
+                    <%- include('action', { a: { label: 'Mark under repair', post: '/landlord/units/' + u.id + '/status', fields: { status: 'maintenance' }, variant: 'ghost', size: 'sm', icon: 'wrench' } }) %>
+                  <% } else if (u.status === 'maintenance') { %>
+                    <%- include('action', { a: { label: 'Mark vacant', post: '/landlord/units/' + u.id + '/status', fields: { status: 'vacant' }, variant: 'ghost', size: 'sm', icon: 'check' } }) %>
+                  <% } %>
+                  <a class="btn btn-ghost btn-sm" href="/landlord/units/<%= u.id %>/edit"><%- include('icon', { name: 'pencil', size: 16 }) %>Edit</a>
+                  <% if (u.status !== 'occupied') { %>
+                    <%- include('confirm', { c: { label: 'Delete', size: 'sm', action: '/landlord/units/' + u.id + '/delete', question: 'Delete unit ' + u.unit_number + '?', detail: 'Its past leases, invoices and payments are deleted too. This can\'t be undone.', confirmLabel: 'Delete unit' } }) %>
+                  <% } %>
+                </div>
               </td>
             <% } %>
           </tr>

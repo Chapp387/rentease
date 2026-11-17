@@ -1,30 +1,41 @@
 <%#
-  views/partials/lease-table.ejs — table of leases.
-  Expects: leases, showLandlord (true/false), linkBase (e.g. '/landlord/leases' or null for no link)
+  views/partials/lease-table.ejs — leases.
+  Params: leases, showLandlord (true/false), linkBase ('/landlord/leases' or null for no link),
+          showTenant (default true), empty (optional empty-state object)
 %>
+<% const withTenant = typeof showTenant === 'undefined' ? true : showTenant; %>
 <% if (!leases.length) { %>
-  <p class="empty">No leases found.</p>
+  <%- include('empty', { e: typeof empty !== 'undefined' && empty ? empty : { icon: 'file-text', text: 'No leases here yet.' } }) %>
 <% } else { %>
   <div class="table-wrap">
-    <table>
+    <table class="table table--stack">
       <thead>
         <tr>
-          <th>Tenant</th><th>Property / unit</th>
-          <% if (showLandlord) { %><th>Landlord</th><% } %>
-          <th>Start</th><th>End</th><th class="num">Rent</th><th>Status</th><% if (linkBase) { %><th></th><% } %>
+          <th scope="col"><%= withTenant ? 'Tenant' : 'Property' %></th>
+          <% if (withTenant) { %><th scope="col">Property</th><% } %>
+          <% if (showLandlord) { %><th scope="col">Landlord</th><% } %>
+          <th scope="col">Term</th>
+          <th scope="col" class="num">Rent</th>
+          <th scope="col">Status</th>
+          <% if (linkBase) { %><th scope="col"><span class="sr-only">Actions</span></th><% } %>
         </tr>
       </thead>
       <tbody>
         <% leases.forEach((l) => { %>
           <tr>
-            <td><%= l.tenant_name %></td>
-            <td><%= l.property_name %> &middot; <%= l.unit_number %></td>
-            <% if (showLandlord) { %><td><%= l.landlord_name %></td><% } %>
-            <td><%= date(l.start_date) %></td>
-            <td><%= date(l.end_date) %></td>
-            <td class="num"><%= money(l.rent_amount) %> <span class="muted">/ <%= l.rent_frequency === 'monthly' ? 'month' : 'year' %></span></td>
-            <td><span class="badge badge-<%= l.status %>"><%= cap(l.status) %></span></td>
-            <% if (linkBase) { %><td><a class="btn btn-small" href="<%= linkBase %>/<%= l.id %>">View</a></td><% } %>
+            <td>
+              <% const main = withTenant ? l.tenant_name : l.property_name + ' · ' + l.unit_number; %>
+              <% if (linkBase) { %><a href="<%= linkBase %>/<%= l.id %>"><%= main %></a><% } else { %><span class="strong"><%= main %></span><% } %>
+              <% if (withTenant && l.tenant_phone) { %><span class="cell-sub"><%= l.tenant_phone %></span><% } %>
+            </td>
+            <% if (withTenant) { %><td data-label="Property"><%= l.property_name %><span class="cell-sub"><%= l.unit_number %> · <%= l.city %></span></td><% } %>
+            <% if (showLandlord) { %><td data-label="Landlord"><%= l.landlord_name %></td><% } %>
+            <td data-label="Term" class="num"><%= date(l.start_date) %> – <%= date(l.end_date) %></td>
+            <td data-label="Rent" class="num"><%= money(l.rent_amount) %><span class="cell-sub">per <%= l.rent_frequency === 'monthly' ? 'month' : 'year' %></span></td>
+            <td data-label="Status"><%- include('badge', { status: l.status }) %></td>
+            <% if (linkBase) { %>
+              <td class="end"><div class="row-actions"><a class="btn btn-ghost btn-sm" href="<%= linkBase %>/<%= l.id %>">Open<%- include('icon', { name: 'chevron-right', size: 16 }) %></a></div></td>
+            <% } %>
           </tr>
         <% }) %>
       </tbody>

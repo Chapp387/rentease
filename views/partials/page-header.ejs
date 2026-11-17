@@ -1,0 +1,25 @@
+<%#
+  views/partials/page-header.ejs — the title row of every page.
+  Params:
+    heading      h1 text (defaults to the page title)
+    eyebrow      small label above the title (optional)
+    description  one line under the title (optional)
+    status       a status shown as a badge next to the title (optional)
+    actions      array of action objects, rendered by partials/action.ejs (optional).
+                 Put the single primary action last.
+%>
+<header class="page-header">
+  <div class="page-header-text">
+    <% if (typeof eyebrow !== 'undefined' && eyebrow) { %><span class="eyebrow"><%= eyebrow %></span><% } %>
+    <h1>
+      <%= typeof heading !== 'undefined' && heading ? heading : title %>
+      <% if (typeof status !== 'undefined' && status) { %><%- include('badge', { status, size: 'lg' }) %><% } %>
+    </h1>
+    <% if (typeof description !== 'undefined' && description) { %><p><%= description %></p><% } %>
+  </div>
+  <% if (typeof actions !== 'undefined' && actions && actions.length) { %>
+    <div class="page-actions">
+      <% actions.filter(Boolean).forEach((a) => { %><%- include('action', { a }) %><% }) %>
+    </div>
+  <% } %>
+</header>

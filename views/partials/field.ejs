@@ -1,0 +1,45 @@
+<%#
+  views/partials/field.ejs — one labelled form control with help text and inline error.
+  Param f: {
+    name, label, type ('text'|'email'|'tel'|'password'|'number'|'date'|'select'|'textarea'),
+    value, options ([[value, label], ...] for selects), placeholderOption (first empty option text),
+    help, optional (shows "(optional)"), width ('xs'|'sm'|'md'|'lg'|'full'), prefix ('₦'),
+    required, min, max, step, minlength, maxlength, rows, placeholder, autocomplete, inputmode,
+    autofocus, disabled, id
+  }
+  Errors come from the page's `errors` list: entries made with fieldError(name, message)
+  are shown under this field and the control gets aria-invalid.
+%>
+<%
+  const id = f.id || 'f-' + f.name;
+  const fieldErrors = (typeof errors !== 'undefined' && errors ? errors : []).filter((e) => e && e.field === f.name);
+  const describedBy = [f.help ? id + '-help' : '', fieldErrors.length ? id + '-error' : ''].filter(Boolean).join(' ');
+  const type = f.type || 'text';
+  const val = f.value === undefined || f.value === null || (typeof f.value === 'number' && Number.isNaN(f.value)) ? '' : f.value;
+  const attr = (k, v) => (v === undefined || v === null || v === false || v === '' ? '' : v === true ? ` ${k}` : ` ${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`);
+  const common = attr('id', id) + attr('name', f.name) + attr('required', f.required) + attr('disabled', f.disabled)
+    + attr('autofocus', f.autofocus) + attr('aria-describedby', describedBy) + attr('aria-invalid', fieldErrors.length ? 'true' : '');
+  const widthClass = ' w-' + (f.width || 'full');
+%>
+<div class="field<%= widthClass %>">
+  <label class="field-label" for="<%= id %>"><%= f.label %><% if (f.optional) { %> <span class="field-optional">(optional)</span><% } %></label>
+  <% if (f.help) { %><span class="field-help" id="<%= id %>-help"><%= f.help %></span><% } %>
+  <% if (type === 'select') { %>
+    <select class="select"<%- common %>>
+      <% if (f.placeholderOption) { %><option value=""><%= f.placeholderOption %></option><% } %>
+      <% (f.options || []).forEach(([v, l]) => { %>
+        <option value="<%= v %>"<%= String(val) === String(v) ? ' selected' : '' %>><%= l %></option>
+      <% }) %>
+    </select>
+  <% } else if (type === 'textarea') { %>
+    <textarea class="textarea"<%- common + attr('rows', f.rows || 4) + attr('minlength', f.minlength) + attr('maxlength', f.maxlength) + attr('placeholder', f.placeholder) %>><%= val %></textarea>
+  <% } else { %>
+    <% const input = `<input class="input${['number', 'date'].includes(type) ? ' num' : ''}"` + attr('type', type) + common + attr('value', val)
+      + attr('min', f.min) + attr('max', f.max) + attr('step', f.step) + attr('minlength', f.minlength) + attr('maxlength', f.maxlength)
+      + attr('placeholder', f.placeholder) + attr('autocomplete', f.autocomplete) + attr('inputmode', f.inputmode) + '>'; %>
+    <% if (f.prefix) { %><span class="input-affix"><span aria-hidden="true"><%= f.prefix %></span><%- input %></span><% } else { %><%- input %><% } %>
+  <% } %>
+  <% if (fieldErrors.length) { %>
+    <span class="field-error" id="<%= id %>-error"><%- include('icon', { name: 'circle-alert', size: 14 }) %><%= fieldErrors.map((e) => e.message).join(' ') %></span>
+  <% } %>
+</div>

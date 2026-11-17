@@ -1,9 +1,13 @@
-<%# views/error.ejs — 403 / 404 / 500 error page %>
+<%# views/error.ejs — 403 / 404 / 500 page (inside the app shell when logged in) %>
 <%- include('partials/header') %>
-<div class="error-page">
-  <div class="error-code"><%= status %></div>
-  <h1><%= title %></h1>
-  <p class="muted"><%= message %></p>
-  <a class="btn btn-primary" href="/">Go to my dashboard</a>
-</div>
+<% const loggedIn = !!locals.currentUser; %>
+<% if (!loggedIn) { %><div class="guest-page"><%- include('partials/logo', { href: '/' }) %><% } %>
+<section class="error-page">
+  <span class="error-code">Error <%= status %></span>
+  <h1><%= status === 404 ? "We can't find that page" : status === 403 ? "You don't have access to this page" : 'Something went wrong on our side' %></h1>
+  <p><%= status === 404 ? 'The link may be out of date, or the record may have been deleted or belong to another account.' : status === 403 ? 'This page belongs to a different type of account. If you think you should see it, ask your administrator.' : 'Please try again in a moment. If it keeps happening, let your administrator know.' %></p>
+  <p class="sr-only"><%= title %>. <%= message %></p>
+  <%- include('partials/action', { a: { label: loggedIn ? 'Back to my dashboard' : 'Go to log in', href: '/', variant: 'primary', icon: 'arrow-left' } }) %>
+</section>
+<% if (!loggedIn) { %></div><% } %>
 <%- include('partials/footer') %>

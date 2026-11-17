@@ -1,11 +1,12 @@
-<%# views/landlord/invoices.ejs — my invoices with a status filter %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div><h1>Invoices</h1><p class="muted"><%= invoices.length %> invoice(s)</p></div>
-  <a class="btn btn-primary" href="/landlord/invoices/new">+ Generate invoice</a>
-</div>
-<%- include('../partials/filters', { url: '/landlord/invoices', options: ['unpaid', 'partial', 'paid', 'overdue'], current: status }) %>
-<section class="card">
-  <%- include('../partials/invoice-table', { invoices, base: '/landlord', showTenant: true }) %>
+<%# views/landlord/invoices.ejs — my invoices, filterable by status %>
+<%- include('../partials/header', { crumbs: [['Invoices']] }) %>
+<%- include('../partials/page-header', {
+  heading: 'Invoices',
+  description: 'Rent billed to your tenants. Open an invoice to record a payment.',
+  actions: [{ label: 'Generate invoice', href: '/landlord/invoices/new', variant: 'primary', icon: 'file-plus' }],
+}) %>
+<section class="panel">
+  <%- include('../partials/toolbar', { t: { url: '/landlord/invoices', options: ['unpaid', 'partial', 'paid', 'overdue'], current: status, count: invoices.length, noun: ['invoice', 'invoices'] } }) %>
+  <%- include('../partials/invoice-table', { invoices, base: '/landlord', showTenant: true, empty: { icon: 'receipt-text', text: status ? `No ${status} invoices.` + (status === 'overdue' ? ' Every tenant is up to date.' : '') : 'No invoices yet. The first one is created when you create a lease.' } }) %>
 </section>
 <%- include('../partials/footer') %>

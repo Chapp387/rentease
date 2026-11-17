@@ -1,0 +1,20 @@
+<%#
+  views/partials/action.ejs — one button or link, from an object `a`:
+    { label, href, icon, variant: 'primary'|'secondary'|'ghost'|'danger', size: 'sm' }   -> link
+    { label, post: '/url', fields: { name: value }, ... }                                -> POST form button
+    { label, post: '/url', confirm: { question, detail, confirmLabel } }                 -> confirm-before-post
+    { label, print: true }                                                               -> print button (JS)
+%>
+<% const cls = 'btn btn-' + (a.variant || 'secondary') + (a.size === 'sm' ? ' btn-sm' : ''); %>
+<% if (a.confirm) { %>
+  <%- include('confirm', { c: { ...a.confirm, label: a.label, icon: a.icon, action: a.post, size: a.size, fields: a.fields } }) %>
+<% } else if (a.post) { %>
+  <form method="post" action="<%= a.post %>" class="inline-form">
+    <% Object.entries(a.fields || {}).forEach(([k, v]) => { %><input type="hidden" name="<%= k %>" value="<%= v %>"><% }) %>
+    <button type="submit" class="<%= cls %>"><% if (a.icon) { %><%- include('icon', { name: a.icon, size: a.size === 'sm' ? 16 : 18 }) %><% } %><%= a.label %></button>
+  </form>
+<% } else if (a.print) { %>
+  <button type="button" class="<%= cls %>" data-print hidden><%- include('icon', { name: 'printer', size: a.size === 'sm' ? 16 : 18 }) %><%= a.label %></button>
+<% } else { %>
+  <a class="<%= cls %>" href="<%= a.href %>"><% if (a.icon) { %><%- include('icon', { name: a.icon, size: a.size === 'sm' ? 16 : 18 }) %><% } %><%= a.label %></a>
+<% } %>

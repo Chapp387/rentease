@@ -1,11 +1,12 @@
-<%# views/landlord/leases.ejs — my leases with active/ended filter %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div><h1>Leases</h1><p class="muted"><%= leases.length %> lease(s)</p></div>
-  <a class="btn btn-primary" href="/landlord/leases/new">+ New lease</a>
-</div>
-<%- include('../partials/filters', { url: '/landlord/leases', options: ['active', 'ended'], current: status }) %>
-<section class="card">
-  <%- include('../partials/lease-table', { leases, showLandlord: false, linkBase: '/landlord/leases' }) %>
+<%# views/landlord/leases.ejs — my leases, filterable by active / ended %>
+<%- include('../partials/header', { crumbs: [['Leases']] }) %>
+<%- include('../partials/page-header', {
+  heading: 'Leases',
+  description: 'Who rents which unit, for how long and at what rent.',
+  actions: [{ label: 'New lease', href: '/landlord/leases/new', variant: 'primary', icon: 'file-plus' }],
+}) %>
+<section class="panel">
+  <%- include('../partials/toolbar', { t: { url: '/landlord/leases', options: ['active', 'ended'], current: status, count: leases.length, noun: ['lease', 'leases'] } }) %>
+  <%- include('../partials/lease-table', { leases, showLandlord: false, linkBase: '/landlord/leases', empty: { icon: 'file-text', text: status === 'ended' ? 'No ended leases yet.' : 'No leases yet. Create one to let a vacant unit; the first invoice is generated for you.', action: status === 'ended' ? null : { label: 'New lease', href: '/landlord/leases/new', icon: 'file-plus' } } }) %>
 </section>
 <%- include('../partials/footer') %>

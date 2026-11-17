@@ -1,6 +1,8 @@
 <%# views/landlord/maintenance.ejs — maintenance requests for my units %>
-<%- include('../partials/header') %>
-<div class="page-head"><div><h1>Maintenance requests</h1><p class="muted">Update the status and leave a note for the tenant.</p></div></div>
-<%- include('../partials/filters', { url: '/landlord/maintenance', options: ['open', 'in_progress', 'resolved', 'closed'], current: status }) %>
-<%- include('../partials/maintenance-list', { requests, canUpdate: true, showTenant: true }) %>
+<%- include('../partials/header', { crumbs: [['Maintenance']] }) %>
+<%- include('../partials/page-header', { heading: 'Maintenance', description: 'Repairs your tenants have reported. Update the status and leave a note; the tenant sees both.' }) %>
+<section class="panel">
+  <%- include('../partials/toolbar', { t: { url: '/landlord/maintenance', options: ['open', 'in_progress', 'resolved', 'closed'], current: status, count: requests.length, noun: ['request', 'requests'] } }) %>
+  <%- include('../partials/maintenance-list', { requests, canUpdate: true, showTenant: true, empty: { icon: 'wrench', text: status ? `No ${cap(status).toLowerCase()} maintenance requests.` : "No maintenance requests yet. Tenants' requests will appear here." } }) %>
+</section>
 <%- include('../partials/footer') %>

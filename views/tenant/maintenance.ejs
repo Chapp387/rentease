@@ -1,37 +1,27 @@
-<%# views/tenant/maintenance.ejs — submit and track maintenance requests %>
-<%- include('../partials/header') %>
-<div class="page-head"><div><h1>Maintenance requests</h1><p class="muted">Report problems in your unit and follow their progress.</p></div></div>
+<%# views/tenant/maintenance.ejs — report a problem and follow my requests %>
+<%- include('../partials/header', { crumbs: [['Maintenance']] }) %>
+<%- include('../partials/page-header', { heading: 'Maintenance', description: 'Report a problem in your home and follow it until it is fixed.' }) %>
 
-<section class="card form-card">
-  <h2>New request</h2>
-  <%- include('../partials/errors') %>
-  <% if (!lease) { %>
-    <p class="empty">You need an active lease to submit a maintenance request.</p>
-  <% } else { %>
-    <p class="muted small">For: <strong><%= lease.property_name %> &middot; <%= lease.unit_number %></strong></p>
-    <form method="post" action="/tenant/maintenance" class="form">
-      <div class="form-row">
-        <label class="grow">Title
-          <input type="text" name="title" value="<%= values.title || '' %>" required minlength="3" maxlength="120" placeholder="e.g. Leaking kitchen sink">
-        </label>
-        <label>Priority
-          <select name="priority">
-            <% ['low', 'medium', 'high', 'urgent'].forEach((p) => { %>
-              <option value="<%= p %>" <%= values.priority === p ? 'selected' : '' %>><%= cap(p) %></option>
-            <% }) %>
-          </select>
-        </label>
-      </div>
-      <label>Description
-        <textarea name="description" rows="4" required minlength="10" maxlength="2000" placeholder="Describe the problem"><%= values.description || '' %></textarea>
-      </label>
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Submit request</button>
-      </div>
-    </form>
-  <% } %>
-</section>
+<%- include('../partials/errors') %>
 
-<h2 class="section-title">My requests</h2>
-<%- include('../partials/maintenance-list', { requests, canUpdate: false, showTenant: false }) %>
+<div class="grid grid-side-main">
+  <section class="panel" aria-labelledby="new-title">
+    <div class="panel-head"><div><h2 id="new-title">Report a problem</h2><p><%= lease ? `For ${lease.property_name} · ${lease.unit_number}` : 'Needs an active lease' %></p></div></div>
+    <% if (!lease) { %>
+      <%- include('../partials/empty', { e: { icon: 'key-round', text: 'You need an active lease to report a problem.', compact: true } }) %>
+    <% } else { %>
+      <form method="post" action="/tenant/maintenance" class="panel-body form" novalidate>
+        <%- include('../partials/field', { f: { name: 'title', label: 'What is the problem?', value: values.title, required: true, minlength: 3, maxlength: 120, placeholder: 'e.g. Leaking kitchen sink' } }) %>
+        <%- include('../partials/field', { f: { name: 'description', label: 'Details', type: 'textarea', value: values.description, required: true, minlength: 10, maxlength: 2000, rows: 4, help: 'Where it is, when it started and anything you have tried.' } }) %>
+        <%- include('../partials/field', { f: { name: 'priority', label: 'How urgent is it?', type: 'select', value: values.priority, width: 'full', options: [['low', 'Low: can wait'], ['medium', 'Medium: this week'], ['high', 'High: in the next day or two'], ['urgent', 'Urgent: safety risk or no water/power']] } }) %>
+        <button type="submit" class="btn btn-primary">Send to landlord</button>
+      </form>
+    <% } %>
+  </section>
+
+  <section class="panel" aria-labelledby="mine-title">
+    <div class="panel-head"><div><h2 id="mine-title">My requests</h2><p><%= plural(requests.length, 'request') %></p></div></div>
+    <%- include('../partials/maintenance-list', { requests, canUpdate: false, showTenant: false, empty: { icon: 'wrench', text: 'No requests yet. Anything you report appears here with your landlord\'s updates.' } }) %>
+  </section>
+</div>
 <%- include('../partials/footer') %>

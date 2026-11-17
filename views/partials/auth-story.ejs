@@ -1,0 +1,14 @@
+<%# views/partials/auth-story.ejs — the green product panel on the sign-in and registration pages. %>
+<section class="auth-story" aria-label="About RentEase">
+  <%- include('logo', { tone: 'dark' }) %>
+  <div class="auth-story-body">
+    <p class="auth-statement">Rent, receipts and repairs in one tidy ledger.</p>
+    <p>RentEase keeps your properties, leases and payments in one place, so you always know who has paid, who owes and what needs fixing.</p>
+    <ul class="auth-points">
+      <li><span class="icon-tile"><%- include('icon', { name: 'receipt-text' }) %></span><div><strong>Invoices and receipts, numbered for you</strong><span>Record a transfer, cash or POS payment and print the receipt on the spot.</span></div></li>
+      <li><span class="icon-tile"><%- include('icon', { name: 'triangle-alert' }) %></span><div><strong>Arrears and expiring leases flagged</strong><span>Your dashboard shows overdue rent and leases ending in the next 30 days.</span></div></li>
+      <li><span class="icon-tile"><%- include('icon', { name: 'wrench' }) %></span><div><strong>Tenants report repairs themselves</strong><span>They see their balance and receipts, and follow each repair until it's done.</span></div></li>
+    </ul>
+  </div>
+  <p class="auth-story-foot">Built for landlords in Lagos, Ibadan and beyond. Amounts in Naira.</p>
+</section>

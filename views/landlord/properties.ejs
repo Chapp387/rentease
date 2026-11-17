@@ -1,21 +1,31 @@
-<%# views/landlord/properties.ejs — my properties %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div><h1>My properties</h1><p class="muted"><%= properties.length %> propert<%= properties.length === 1 ? 'y' : 'ies' %></p></div>
-  <a class="btn btn-primary" href="/landlord/properties/new">+ New property</a>
-</div>
+<%# views/landlord/properties.ejs — my properties as cards with occupancy %>
+<%- include('../partials/header', { crumbs: [['Properties']] }) %>
+<%- include('../partials/page-header', {
+  heading: 'Properties',
+  description: properties.length ? `${plural(properties.length, 'property', 'properties')}. Open one to manage its units.` : 'Add the buildings you let out, then add their units.',
+  actions: [{ label: 'Add property', href: '/landlord/properties/new', variant: 'primary', icon: 'plus' }],
+}) %>
+
 <% if (!properties.length) { %>
-  <section class="card"><p class="empty">You have not added any properties yet. <a href="/landlord/properties/new">Add your first property</a>.</p></section>
+  <section class="panel">
+    <%- include('../partials/empty', { e: { icon: 'building-2', text: "You haven't added a property yet. Start with the building's name and address; you'll add its flats or rooms next.", action: { label: 'Add your first property', href: '/landlord/properties/new', icon: 'plus' } } }) %>
+  </section>
 <% } else { %>
-  <div class="property-grid">
-    <% properties.forEach((p) => { %>
-      <a class="card property-card" href="/landlord/properties/<%= p.id %>">
-        <span class="badge badge-type"><%= cap(p.type) %></span>
-        <h3><%= p.name %></h3>
-        <p class="muted small"><%= p.address %>, <%= p.city %></p>
-        <p class="property-meta"><strong><%= p.unit_count %></strong> unit(s) &middot; <strong><%= p.occupied_count %></strong> occupied</p>
-      </a>
+  <ul class="property-grid" role="list">
+    <% properties.forEach((p) => { const pct = p.unit_count ? Math.round((p.occupied_count / p.unit_count) * 100) : 0; %>
+      <li>
+        <a class="property-card" href="/landlord/properties/<%= p.id %>">
+          <div class="property-card-top">
+            <div><h2><%= p.name %></h2><address><%= p.address %>, <%= p.city %></address></div>
+            <span class="eyebrow-sm"><%= cap(p.type) %></span>
+          </div>
+          <div class="occupancy">
+            <div class="occupancy-row"><span>Occupancy</span><span><strong class="num"><%= p.occupied_count %></strong> of <span class="num"><%= plural(p.unit_count, 'unit') %></span> let</span></div>
+            <%- include('../partials/meter', { pct }) %>
+          </div>
+        </a>
+      </li>
     <% }) %>
-  </div>
+  </ul>
 <% } %>
 <%- include('../partials/footer') %>

@@ -1,56 +1,68 @@
-<%# views/tenant/dashboard.ejs — tenant overview: current lease, balance, history %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div>
-    <h1>Hello, <%= currentUser.name %></h1>
-    <p class="muted">Your tenancy at a glance.</p>
-  </div>
-  <a class="btn btn-primary" href="/tenant/maintenance">Report a problem</a>
-</div>
+<%# views/tenant/dashboard.ejs — the tenant's home: balance, current lease, landlord contact, history %>
+<%- include('../partials/header', { crumbs: [['My home']] }) %>
+<%
+  let elapsed = 0;
+  if (lease) {
+    const total = (new Date(lease.end_date) - new Date(lease.start_date)) / 86400000;
+    elapsed = total > 0 ? Math.round(((total - daysRemaining) / total) * 100) : 100;
+  }
+%>
+<%- include('../partials/page-header', {
+  eyebrow: longToday(),
+  heading: `${greeting()}, ${currentUser.name.split(' ')[0]}`,
+  description: lease ? `Your home at ${lease.property_name}, ${lease.unit_number}.` : 'You do not have an active lease right now.',
+  actions: lease ? [{ label: 'Report a problem', href: '/tenant/maintenance', variant: 'primary', icon: 'wrench' }] : [],
+}) %>
 
+<h2 class="sr-only">Summary</h2>
 <div class="stats">
-  <a class="stat" href="/tenant/invoices">
-    <span class="stat-label">Balance owed</span>
-    <span class="stat-value <%= balance > 0 ? 'text-red' : 'text-green' %>"><%= money(balance) %></span>
-    <span class="stat-note"><%= overdueCount ? overdueCount + ' overdue invoice(s)' : 'No overdue invoices' %></span>
-  </a>
-  <div class="stat">
-    <span class="stat-label">Days remaining on lease</span>
-    <span class="stat-value"><%= lease ? Math.max(daysRemaining, 0) : '-' %></span>
-    <% if (lease) { %><span class="stat-note">Ends <%= date(lease.end_date) %></span><% } %>
-  </div>
-  <a class="stat" href="/tenant/maintenance"><span class="stat-label">Open maintenance requests</span><span class="stat-value text-amber"><%= openRequests %></span></a>
+  <%- include('../partials/stat', { s: { label: 'Balance owed', icon: 'wallet', value: money(balance), tone: balance > 0 ? 'danger' : 'success', note: overdueCount ? plural(overdueCount, 'invoice is', 'invoices are') + ' overdue' : balance > 0 ? 'Nothing overdue yet' : 'You are fully paid up', href: '/tenant/invoices' } }) %>
+  <%- include('../partials/stat', { s: { label: 'Days remaining on lease', icon: 'calendar', value: lease ? Math.max(daysRemaining, 0) : '—', note: lease ? 'Lease ends ' + date(lease.end_date) : 'No active lease' } }) %>
+  <%- include('../partials/stat', { s: { label: 'Open repairs', icon: 'wrench', value: openRequests, tone: openRequests ? 'warning' : '', note: openRequests ? 'Open or in progress' : 'Nothing waiting', href: '/tenant/maintenance' } }) %>
 </div>
 
 <% if (lease) { %>
-  <div class="grid-2">
-    <section class="card">
-      <div class="card-head"><h2>My current lease</h2><span class="badge badge-active">Active</span></div>
-      <dl class="details">
-        <dt>Property</dt><dd><%= lease.property_name %></dd>
-        <dt>Unit</dt><dd><%= lease.unit_number %></dd>
-        <dt>Address</dt><dd><%= lease.address %>, <%= lease.city %></dd>
-        <dt>Rent</dt><dd><%= money(lease.rent_amount) %> / <%= lease.rent_frequency === 'monthly' ? 'month' : 'year' %></dd>
-        <dt>Deposit</dt><dd><%= money(lease.deposit) %></dd>
-        <dt>Start date</dt><dd><%= date(lease.start_date) %></dd>
-        <dt>End date</dt><dd><%= date(lease.end_date) %></dd>
-      </dl>
+  <div class="grid grid-main-side">
+    <section class="panel" aria-labelledby="lease-title">
+      <div class="panel-head"><h2 id="lease-title">My lease</h2><%- include('../partials/badge', { status: 'active' }) %></div>
+      <div class="panel-body">
+        <div class="lease-hero">
+          <div>
+            <h3><%= lease.property_name %> · <%= lease.unit_number %></h3>
+            <address><%= lease.address %>, <%= lease.city %></address>
+          </div>
+        </div>
+        <dl class="dl">
+          <dt>Rent</dt><dd class="num"><%= money(lease.rent_amount) %> per <%= lease.rent_frequency === 'monthly' ? 'month' : 'year' %></dd>
+          <dt>Caution deposit</dt><dd class="num"><%= money(lease.deposit) %></dd>
+          <dt>Start date</dt><dd class="num"><%= date(lease.start_date) %></dd>
+          <dt>End date</dt><dd class="num"><%= date(lease.end_date) %></dd>
+        </dl>
+        <div class="lease-progress">
+          <%- include('../partials/meter', { pct: elapsed }) %>
+          <div class="lease-progress-labels"><span><%= elapsed %>% of the lease has passed</span><span class="num"><%= plural(Math.max(daysRemaining, 0), 'day') %> left</span></div>
+        </div>
+      </div>
     </section>
-    <section class="card">
-      <h2>Landlord contact</h2>
-      <dl class="details">
-        <dt>Name</dt><dd><%= lease.landlord_name %></dd>
-        <dt>Email</dt><dd><a href="mailto:<%= lease.landlord_email %>"><%= lease.landlord_email %></a></dd>
-        <dt>Phone</dt><dd><%= lease.landlord_phone || '-' %></dd>
-      </dl>
+    <section class="panel" aria-labelledby="landlord-title">
+      <div class="panel-head"><div><h2 id="landlord-title">Your landlord</h2><p>For rent questions and urgent repairs</p></div></div>
+      <div class="panel-body">
+        <ul class="contact-list">
+          <li><%- include('../partials/icon', { name: 'circle-user-round' }) %><span class="strong"><%= lease.landlord_name %></span></li>
+          <li><%- include('../partials/icon', { name: 'mail' }) %><a href="mailto:<%= lease.landlord_email %>"><%= lease.landlord_email %></a></li>
+          <li><%- include('../partials/icon', { name: 'phone' }) %><% if (lease.landlord_phone) { %><a class="num" href="tel:<%= lease.landlord_phone %>"><%= lease.landlord_phone %></a><% } else { %><span class="muted">No phone number</span><% } %></li>
+        </ul>
+      </div>
     </section>
   </div>
 <% } else { %>
-  <section class="card"><p class="empty">You do not have an active lease at the moment.</p></section>
+  <section class="panel">
+    <%- include('../partials/empty', { e: { icon: 'key-round', text: 'You do not have an active lease. When your landlord creates one, your home, rent and invoices will show here.' } }) %>
+  </section>
 <% } %>
 
-<section class="card">
-  <h2>Lease history</h2>
-  <%- include('../partials/lease-table', { leases, showLandlord: true, linkBase: null }) %>
+<section class="panel" aria-labelledby="history-title">
+  <div class="panel-head"><div><h2 id="history-title">Lease history</h2><p>Every lease on your account</p></div></div>
+  <%- include('../partials/lease-table', { leases, showLandlord: true, showTenant: false, linkBase: null, empty: { icon: 'file-text', text: 'No leases on your account yet.' } }) %>
 </section>
 <%- include('../partials/footer') %>

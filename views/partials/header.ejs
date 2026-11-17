@@ -1,63 +1,142 @@
 <%#
   views/partials/header.ejs
-  Opening HTML, the sidebar navigation (different links per role)
-  and flash messages. Every page includes this at the top and
-  partials/footer at the bottom.
+  Opens the page: <head>, then (for logged-in users) the app shell: the sidebar with
+  grouped navigation, the top bar with breadcrumbs and the user menu, and the flash
+  messages. Every page includes this first and partials/footer last.
+
+  Optional param: crumbs — breadcrumb trail after "Dashboard", e.g.
+    include('../partials/header', { crumbs: [['Properties', '/landlord/properties'], ['Palm Grove']] })
+  The last crumb is the current page (no link). Defaults to the page title.
 %>
 <%
-  // Navigation links for each role: [label, url]
-  const navLinks = {
-    admin: [
-      ['Dashboard', '/admin'], ['Users', '/admin/users'], ['Properties', '/admin/properties'],
-      ['Leases', '/admin/leases'], ['Invoices & payments', '/admin/invoices'], ['Maintenance', '/admin/maintenance'],
-    ],
-    landlord: [
-      ['Dashboard', '/landlord'], ['Properties', '/landlord/properties'], ['Tenants', '/landlord/tenants'],
-      ['Leases', '/landlord/leases'], ['Invoices', '/landlord/invoices'], ['Payments', '/landlord/payments'],
-      ['Maintenance', '/landlord/maintenance'],
-    ],
-    tenant: [
-      ['Dashboard', '/tenant'], ['Invoices & payments', '/tenant/invoices'], ['Maintenance', '/tenant/maintenance'],
-    ],
-  };
   // Use "locals" so error pages still render if the user was never loaded.
   const user = locals.currentUser || null;
   const messages = locals.flash || [];
   const path = locals.currentPath || '';
-  // A link is "active" when the current URL is that page or a page under it
-  // (the dashboard link is only active on the dashboard itself).
+  const counts = locals.navCounts || {};
+  const trail = typeof crumbs !== 'undefined' && crumbs ? crumbs : [[title]];
+
+  // Sidebar navigation per role, in groups: [group label, [[label, url, icon, count], ...]]
+  const navGroups = {
+    admin: [
+      ['Overview', [['Dashboard', '/admin', 'layout-dashboard']]],
+      ['People', [['Users', '/admin/users', 'users']]],
+      ['Records', [
+        ['Properties', '/admin/properties', 'building-2'],
+        ['Leases', '/admin/leases', 'file-text'],
+        ['Invoices & payments', '/admin/invoices', 'receipt-text'],
+        ['Maintenance', '/admin/maintenance', 'wrench', counts.maintenance],
+      ]],
+    ],
+    landlord: [
+      ['Overview', [['Dashboard', '/landlord', 'layout-dashboard']]],
+      ['Portfolio', [
+        ['Properties', '/landlord/properties', 'building-2'],
+        ['Tenants', '/landlord/tenants', 'users'],
+        ['Leases', '/landlord/leases', 'file-text'],
+      ]],
+      ['Money', [
+        ['Invoices', '/landlord/invoices', 'receipt-text', counts.invoices],
+        ['Payments', '/landlord/payments', 'wallet'],
+      ]],
+      ['Operations', [['Maintenance', '/landlord/maintenance', 'wrench', counts.maintenance]]],
+    ],
+    tenant: [
+      ['Overview', [['My home', '/tenant', 'house']]],
+      ['My tenancy', [
+        ['Invoices & payments', '/tenant/invoices', 'receipt-text', counts.invoices],
+        ['Maintenance', '/tenant/maintenance', 'wrench'],
+      ]],
+    ],
+  };
+  // A link is current when the URL is that page or a page under it
+  // (dashboard links are only current on the dashboard itself).
   const isActive = (url) => path === url || (url.split('/').length > 2 && path.startsWith(url + '/'));
+  const home = user ? `/${user.role}` : '/';
 %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-NG">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= title %> | RentEase</title>
+  <title><%= title %> · RentEase</title>
+  <meta name="description" content="RentEase: properties, leases, rent invoices, receipts and repairs for Nigerian landlords.">
+  <meta name="theme-color" content="#0a2a21">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
+  <script src="/js/app.js" defer></script>
 </head>
-<body class="<%= user ? 'app' : 'guest' %>">
+<body class="<%= user ? 'is-app' : 'is-guest' %>">
+<a class="skip-link" href="#main">Skip to content</a>
 <% if (user) { %>
-  <aside class="sidebar">
-    <a href="/" class="brand"><span class="brand-mark">R</span> RentEase</a>
-    <nav class="nav">
-      <% navLinks[user.role].forEach(([label, url]) => { %>
-        <a href="<%= url %>" class="<%= isActive(url) ? 'active' : '' %>"><%= label %></a>
-      <% }) %>
-      <a href="/profile" class="<%= isActive('/profile') ? 'active' : '' %>">My profile</a>
-    </nav>
-    <div class="sidebar-user">
-      <div class="user-name"><%= user.name %></div>
-      <span class="badge badge-role-<%= user.role %>"><%= cap(user.role) %></span>
-      <form method="post" action="/logout">
-        <button type="submit" class="btn btn-small btn-ghost-light">Log out</button>
-      </form>
+<div class="shell">
+  <aside class="sidebar" id="nav" aria-label="Sidebar">
+    <div class="sidebar-head">
+      <%- include('logo', { tone: 'dark', href: home }) %>
+      <a href="#" class="sidebar-close" data-nav-close aria-label="Close menu"><%- include('icon', { name: 'x', size: 20 }) %></a>
     </div>
+    <nav class="nav" aria-label="Main">
+      <% navGroups[user.role].forEach(([group, links]) => { %>
+        <div class="nav-group">
+          <p class="nav-label"><%= group %></p>
+          <ul>
+            <% links.forEach(([label, url, iconName, count]) => { %>
+              <li>
+                <a href="<%= url %>"<% if (isActive(url)) { %> aria-current="page"<% } %>>
+                  <%- include('icon', { name: iconName }) %>
+                  <span><%= label %></span>
+                  <% if (count) { %><span class="nav-count" aria-label="<%= count %> need attention"><%= count %></span><% } %>
+                </a>
+              </li>
+            <% }) %>
+          </ul>
+        </div>
+      <% }) %>
+    </nav>
+    <div class="sidebar-foot">Amounts in Naira (₦) · Lagos time</div>
   </aside>
-  <main class="content">
+  <a href="#" class="scrim" data-nav-close tabindex="-1" aria-hidden="true"></a>
+
+  <div class="main-col">
+    <header class="topbar">
+      <a href="#nav" class="menu-btn" data-nav-open aria-controls="nav" aria-expanded="false">
+        <%- include('icon', { name: 'menu', size: 20 }) %><span class="sr-only">Open menu</span>
+      </a>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <% if (!(trail.length === 1 && path === home)) { %>
+            <li><a href="<%= home %>"><%= user.role === 'tenant' ? 'My home' : 'Dashboard' %></a></li>
+          <% } %>
+          <% trail.forEach(([label, url], i) => { %>
+            <li>
+              <% if (url && i < trail.length - 1) { %><a href="<%= url %>"><%= label %></a><% } else { %><span aria-current="page"><%= label %></span><% } %>
+            </li>
+          <% }) %>
+        </ol>
+      </nav>
+      <details class="user-menu">
+        <summary aria-label="Account menu for <%= user.name %>">
+          <span class="avatar" aria-hidden="true"><%= initials(user.name) %></span>
+          <span class="user-menu-name"><%= user.name %></span>
+          <%- include('icon', { name: 'chevron-right', size: 14 }) %>
+        </summary>
+        <div class="user-menu-panel">
+          <div class="user-menu-who">
+            <strong><%= user.name %></strong>
+            <span class="muted small"><%= user.email %></span>
+            <%- include('badge', { status: user.role }) %>
+          </div>
+          <a class="menu-item" href="/profile"><%- include('icon', { name: 'circle-user-round' }) %> My profile</a>
+          <form method="post" action="/logout">
+            <button type="submit" class="menu-item"><%- include('icon', { name: 'log-out' }) %> Log out</button>
+          </form>
+        </div>
+      </details>
+    </header>
+
+    <main id="main" class="content" tabindex="-1">
+      <%- include('flash') %>
 <% } else { %>
-  <main class="guest-content">
+<main id="main" class="guest-main" tabindex="-1">
 <% } %>
-    <% messages.forEach((f) => { %>
-      <div class="alert alert-<%= f.type %>"><%= f.message %></div>
-    <% }) %>

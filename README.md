@@ -68,15 +68,17 @@ Invoice status is always derived from payments by one helper (`invoiceStatus()` 
 |---|---|
 | Runtime | Node.js 22+ |
 | Web framework | Express 5 |
-| Views | EJS templates (server-rendered HTML), one plain CSS file |
+| Views | EJS templates (server-rendered HTML) built from shared partials |
+| Styling | Plain CSS from design tokens (`public/css/*.css`), self-hosted Schibsted Grotesk font, Lucide icons as inline SVG |
 | Database | SQLite via `better-sqlite3` |
 | Sessions | `express-session` (sessions stored in the SQLite database) |
 | Passwords | `bcryptjs` |
 | Package manager | **pnpm** |
 | Deployment | Docker, Dokploy (Traefik) |
 
-No frontend framework, no TypeScript and no build step. Every action is a normal HTML form `POST`,
-so the app works without client-side JavaScript.
+No frontend framework, no TypeScript, no build step and nothing loaded from a CDN. Every action is a normal
+HTML form `POST`, so the app works without client-side JavaScript; one small script (`public/js/app.js`)
+only improves the phone menu, the print buttons and the demo-account "Use" buttons.
 
 ## Project structure
 
@@ -89,15 +91,21 @@ rentease/
 │   ├── middleware.js     loadUser, requireAuth, requireRole, flash messages
 │   ├── validation.js     input validation helpers and allowed values
 │   ├── session-store.js  tiny SQLite store for express-session
+│   ├── icons.js          Lucide icons as inline SVG
 │   ├── reset.js          pnpm reset-db
 │   └── routes/           auth.js, admin.js, landlord.js, tenant.js
 ├── views/
-│   ├── partials/         header (sidebar nav), footer, tables, filters, errors
+│   ├── partials/         app shell, page header, form field, badge, stat tile, empty state,
+│   │                     confirm-delete, toolbar, bar chart, icon, logo, tables
 │   ├── auth/ admin/ landlord/ tenant/
 │   ├── invoice.ejs, receipt.ejs, profile.ejs, error.ejs
-├── public/style.css
+├── public/
+│   ├── style.css         entry point: imports css/tokens, base, layout, components, pages, print
+│   ├── fonts/            Schibsted Grotesk + a one-glyph Naira (₦) font, woff2
+│   ├── js/app.js         optional enhancements
+│   └── favicon.svg
 ├── data/                 SQLite database (created automatically, not committed)
-├── docs/                 project report and diagrams
+├── docs/                 project report, DESIGN.md, diagrams, screenshots
 ├── Dockerfile, docker-compose.yml
 └── package.json, pnpm-lock.yaml
 ```
@@ -216,9 +224,31 @@ To redeploy after pushing new commits, click **Deploy** again (or enable auto-de
 | Admins cannot self-register; users cannot delete themselves or change their own role | `routes/auth.js`, `routes/admin.js` |
 | Container runs as the unprivileged `node` user | `Dockerfile` |
 
+## Design
+
+The interface follows [`docs/DESIGN.md`](docs/DESIGN.md): the identity (Iroko green with a Laterite accent),
+type scale, design tokens, components and a list of "don'ts". New screens should be built from the same
+tokens and partials. Screenshots of every screen are in [`docs/screenshots/`](docs/screenshots/).
+
+- Responsive down to 390 px phones: the sidebar becomes a slide-in menu and tables become stacked cards.
+- Invoices and receipts print as A4 documents (use the Print button or Ctrl+P).
+- Accessible: skip link, visible focus rings, labels on every input, `aria-current` in the navigation,
+  errors linked to their fields, badges that show a word as well as a colour, reduced motion respected.
+
+## Third-party assets and licences
+
+| Asset | Where | Licence |
+|---|---|---|
+| [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) (latin + latin-ext subsets from Fontsource; the `tnum` feature was limited to digits) | `public/fonts/schibsted-grotesk-*.woff2` | SIL Open Font License 1.1 (`public/fonts/OFL-SchibstedGrotesk.txt`) |
+| "RentEase Naira": the ₦ sign only, a renamed subset of IBM Plex Sans | `public/fonts/naira-*.woff2` | SIL Open Font License 1.1 (`public/fonts/OFL-RentEaseNaira.txt`) |
+| [Lucide](https://lucide.dev) icons (v1.73.0), copied as SVG paths | `src/icons.js` | ISC License, © Lucide Icons and Contributors |
+
+The RentEase logo and favicon (`views/partials/logo.ejs`, `public/favicon.svg`) were made for this project.
+
 ## Documentation
 
 - [Project report (Chapters 1–5)](docs/report.md)
+- [Design direction](docs/DESIGN.md) and [screenshots](docs/screenshots/)
 - Diagrams (Mermaid, render on GitHub):
   [ERD](docs/diagrams/erd.md) ·
   [Use case](docs/diagrams/use-case.md) ·

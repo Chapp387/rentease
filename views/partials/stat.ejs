@@ -1,0 +1,11 @@
+<%#
+  views/partials/stat.ejs — one tile in a .stats strip.
+  Param s: { label, value (already formatted), note, tone ('danger'|'success'|'warning'), href, icon, meter (0-100) }
+%>
+<% const tag = s.href ? 'a' : 'div'; %>
+<<%= tag %> class="stat<%= s.tone ? ' stat--' + s.tone : '' %>"<% if (s.href) { %> href="<%= s.href %>"<% } %>>
+  <span class="stat-label"><% if (s.icon) { %><%- include('icon', { name: s.icon, size: 16 }) %><% } %><%= s.label %></span>
+  <span class="stat-value"><%= s.value %></span>
+  <% if (typeof s.meter === 'number') { %><%- include('meter', { pct: s.meter }) %><% } %>
+  <% if (s.note) { %><span class="stat-note"><%= s.note %></span><% } %>
+</<%= tag %>>

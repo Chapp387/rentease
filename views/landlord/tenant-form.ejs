@@ -1,31 +1,26 @@
 <%# views/landlord/tenant-form.ejs — create a tenant account %>
-<%- include('../partials/header') %>
-<div class="page-head">
-  <div>
-    <a class="back" href="/landlord/tenants">&larr; My tenants</a>
-    <h1>New tenant account</h1>
-    <p class="muted">Create a login for a tenant. Share the email and password with them so they can view invoices and request maintenance.</p>
-  </div>
-</div>
-<section class="card form-card">
-  <%- include('../partials/errors') %>
-  <form method="post" action="/landlord/tenants" class="form">
-    <label>Full name
-      <input type="text" name="name" value="<%= values.name || '' %>" required maxlength="100">
-    </label>
-    <div class="form-row">
-      <label>Email
-        <input type="email" name="email" value="<%= values.email || '' %>" required maxlength="120">
-      </label>
-      <label>Phone
-        <input type="tel" name="phone" value="<%= values.phone || '' %>" maxlength="20">
-      </label>
+<%- include('../partials/header', { crumbs: [['Tenants', '/landlord/tenants'], ['New tenant']] }) %>
+<%- include('../partials/page-header', { heading: 'Add a tenant', description: 'This creates their RentEase login. Afterwards, create a lease to let them a unit.' }) %>
+<%- include('../partials/errors') %>
+<section class="panel">
+  <form method="post" action="/landlord/tenants" novalidate>
+    <div class="form-section">
+      <div class="form-section-intro"><h2>Tenant details</h2><p>Their name and phone appear on invoices and receipts.</p></div>
+      <div class="form-fields">
+        <%- include('../partials/field', { f: { name: 'name', label: 'Full name', value: values.name, required: true, maxlength: 100, width: 'md', autocomplete: 'off' } }) %>
+        <%- include('../partials/field', { f: { name: 'phone', label: 'Phone number', type: 'tel', value: values.phone, optional: true, maxlength: 20, width: 'sm', placeholder: '0803 123 4567' } }) %>
+      </div>
     </div>
-    <label>Temporary password
-      <input type="password" name="password" required minlength="6" autocomplete="new-password">
-    </label>
+    <div class="form-section">
+      <div class="form-section-intro"><h2>Login</h2><p>Give these to your tenant privately. They can change the password from their profile.</p></div>
+      <div class="form-fields">
+        <%- include('../partials/field', { f: { name: 'email', label: 'Email', type: 'email', value: values.email, required: true, maxlength: 120, width: 'md', autocomplete: 'off' } }) %>
+        <%- include('../partials/field', { f: { name: 'password', label: 'Temporary password', type: 'password', required: true, minlength: 6, width: 'md', autocomplete: 'new-password', help: 'At least 6 characters.' } }) %>
+      </div>
+    </div>
     <div class="form-actions">
-      <button type="submit" class="btn btn-primary">Create tenant</button>
+      <a class="btn btn-ghost" href="/landlord/tenants">Cancel</a>
+      <button type="submit" class="btn btn-primary">Create tenant account</button>
     </div>
   </form>
 </section>

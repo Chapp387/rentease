@@ -1,49 +1,49 @@
 <%#
-  views/partials/maintenance-list.ejs — maintenance requests shown as cards.
-  Expects: requests, canUpdate (true for landlords: shows the status/note form),
-           showTenant (true/false)
+  views/partials/maintenance-list.ejs — maintenance requests.
+  Params: requests, canUpdate (landlords: status + note form), showTenant (true/false),
+          empty (optional empty-state object)
 %>
 <% if (!requests.length) { %>
-  <p class="empty">No maintenance requests found.</p>
+  <%- include('empty', { e: typeof empty !== 'undefined' && empty ? empty : { icon: 'wrench', text: 'No maintenance requests yet.' } }) %>
 <% } else { %>
-  <div class="request-list">
+  <ul class="requests">
     <% requests.forEach((m) => { %>
-      <article class="card request">
-        <div class="request-head">
-          <div>
-            <h3><%= m.title %></h3>
-            <p class="muted small">
-              <%= m.property_name %> &middot; <%= m.unit_number %>
-              <% if (showTenant) { %> &middot; <%= m.tenant_name %><% if (m.tenant_phone) { %> (<%= m.tenant_phone %>)<% } %><% } %>
-              &middot; submitted <%= date(m.created_at) %>
-            </p>
-          </div>
-          <div class="request-badges">
-            <span class="badge badge-<%= m.priority %>"><%= cap(m.priority) %></span>
-            <span class="badge badge-<%= m.status %>"><%= cap(m.status) %></span>
-          </div>
+      <li class="request">
+        <div class="request-title"><h3><%= m.title %></h3></div>
+        <div class="request-badges">
+          <%- include('badge', { status: m.priority, label: cap(m.priority) + ' priority' }) %>
+          <%- include('badge', { status: m.status }) %>
+        </div>
+        <div class="request-meta">
+          <span><%- include('icon', { name: 'building-2', size: 14 }) %><%= m.property_name %> · <%= m.unit_number %></span>
+          <% if (showTenant) { %><span><%- include('icon', { name: 'circle-user-round', size: 14 }) %><%= m.tenant_name %><% if (m.tenant_phone) { %> · <%= m.tenant_phone %><% } %></span><% } %>
+          <span><%- include('icon', { name: 'calendar', size: 14 }) %>Reported <span class="num"><%= date(m.created_at) %></span></span>
+          <% if (m.updated_at && m.updated_at !== m.created_at) { %><span><%- include('icon', { name: 'clock', size: 14 }) %>Updated <span class="num"><%= date(m.updated_at) %></span></span><% } %>
         </div>
         <p class="request-body"><%= m.description %></p>
-        <% if (m.landlord_note && !canUpdate) { %>
-          <div class="note"><strong>Landlord note:</strong> <%= m.landlord_note %></div>
-        <% } %>
         <% if (canUpdate) { %>
-          <form method="post" action="/landlord/maintenance/<%= m.id %>" class="form request-form">
-            <label>Status
-              <select name="status">
+          <form method="post" action="/landlord/maintenance/<%= m.id %>" class="request-update">
+            <div class="field">
+              <label class="field-label" for="status-<%= m.id %>">Status</label>
+              <select class="select" id="status-<%= m.id %>" name="status">
                 <% ['open', 'in_progress', 'resolved', 'closed'].forEach((s) => { %>
-                  <option value="<%= s %>" <%= m.status === s ? 'selected' : '' %>><%= cap(s) %></option>
+                  <option value="<%= s %>"<%= m.status === s ? ' selected' : '' %>><%= cap(s) %></option>
                 <% }) %>
               </select>
-            </label>
-            <label class="grow">Note to tenant
-              <input type="text" name="landlord_note" value="<%= m.landlord_note || '' %>" maxlength="1000" placeholder="e.g. Plumber will visit on Monday">
-            </label>
-            <button type="submit" class="btn btn-primary">Update</button>
+            </div>
+            <div class="field grow">
+              <label class="field-label" for="note-<%= m.id %>">Note to tenant <span class="field-optional">(optional)</span></label>
+              <input class="input" type="text" id="note-<%= m.id %>" name="landlord_note" value="<%= m.landlord_note || '' %>" maxlength="1000" placeholder="e.g. A plumber will come on Monday morning">
+            </div>
+            <button type="submit" class="btn btn-secondary">Save update</button>
           </form>
+        <% } else if (m.landlord_note) { %>
+          <div class="request-note">
+            <%- include('icon', { name: 'info', size: 16 }) %>
+            <div><strong>Note from the landlord</strong><%= m.landlord_note %></div>
+          </div>
         <% } %>
-        <p class="muted small">Last updated <%= date(m.updated_at) %></p>
-      </article>
+      </li>
     <% }) %>
-  </div>
+  </ul>
 <% } %>

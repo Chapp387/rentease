@@ -1,8 +1,8 @@
-<%# views/admin/leases.ejs — all leases (read-only) %>
-<%- include('../partials/header') %>
-<div class="page-head"><div><h1>All leases</h1><p class="muted">Read-only view of every lease in the system.</p></div></div>
-<%- include('../partials/filters', { url: '/admin/leases', options: ['active', 'ended'], current: status }) %>
-<section class="card">
-  <%- include('../partials/lease-table', { leases, showLandlord: true, linkBase: null }) %>
+<%# views/admin/leases.ejs — every lease (read-only) %>
+<%- include('../partials/header', { crumbs: [['Leases']] }) %>
+<%- include('../partials/page-header', { heading: 'Leases', description: 'Every tenancy across all landlords. Read-only.' }) %>
+<section class="panel">
+  <%- include('../partials/toolbar', { t: { url: '/admin/leases', options: ['active', 'ended'], current: status, count: leases.length, noun: ['lease', 'leases'] } }) %>
+  <%- include('../partials/lease-table', { leases, showLandlord: true, linkBase: null, empty: { icon: 'file-text', text: status ? `No ${status} leases.` : 'No leases yet. They appear here once a landlord lets a unit.' } }) %>
 </section>
 <%- include('../partials/footer') %>

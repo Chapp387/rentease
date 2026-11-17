@@ -1,0 +1,14 @@
+<%#
+  views/partials/doc-head.ejs — letterhead for printable documents (invoice, receipt).
+  Params: docTitle ('Invoice' / 'Payment receipt'), number
+%>
+<header class="doc-head">
+  <div class="doc-brand">
+    <%- include('logo') %>
+    <p>Property rental management</p>
+  </div>
+  <div class="doc-title">
+    <h1><%= docTitle %></h1>
+    <p class="doc-number num"><%= number %></p>
+  </div>
+</header>

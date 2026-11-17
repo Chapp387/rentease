@@ -38,6 +38,15 @@ export function oneOf(value, options) {
   return options.includes(value);
 }
 
+/**
+ * A validation error that belongs to one form field, e.g. fieldError('email', 'A valid email address is required.').
+ * The form shows every message in a summary at the top AND under the field itself.
+ * toString() returns the message, so it can still be used like a plain string.
+ */
+export function fieldError(field, message) {
+  return { field, message, toString: () => message };
+}
+
 /** Send a standard "404 Not Found" page (also used when a user does not own a record). */
 export function notFound(res) {
   return res.status(404).render('error', {

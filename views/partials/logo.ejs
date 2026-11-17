@@ -1,0 +1,13 @@
+<%#
+  views/partials/logo.ejs — RentEase logo: mark (a house whose door is laterite red) + wordmark.
+  Params: tone ('light' = for light backgrounds, default; 'dark' = on the green sidebar), href (optional)
+%><% const onDark = typeof tone !== 'undefined' && tone === 'dark'; const tag = typeof href !== 'undefined' && href ? 'a' : 'span'; %>
+<<%= tag %> class="logo"<% if (tag === 'a') { %> href="<%= href %>"<% } %> aria-label="RentEase<%= tag === 'a' ? ', go to dashboard' : '' %>">
+  <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <rect width="32" height="32" rx="8" fill="<%= onDark ? '#ffffff' : '#0e4a3a' %>"/>
+    <path d="M7 15.2 16 7.8l9 7.4" fill="none" stroke="<%= onDark ? '#0e4a3a' : '#ffffff' %>" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M9.6 13.6v10.6h12.8V13.6" fill="none" stroke="<%= onDark ? '#0e4a3a' : '#ffffff' %>" stroke-width="2.4" stroke-linejoin="round"/>
+    <rect x="13.6" y="17.4" width="4.8" height="6.8" rx="1" fill="#b4532a"/>
+  </svg>
+  <span class="logo-word" aria-hidden="true">Rent<span>Ease</span></span>
+</<%= tag %>>
